@@ -33,9 +33,9 @@
             🌿 AI 學外語
         </div>
         <div class="flex bg-black/20 backdrop-blur rounded-xl p-1 gap-1 shrink-0">
-            <button onclick="setGlobalLanguage('ja', this)" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-[#00a600] shadow-xs transition">日</button>
-            <button onclick="setGlobalLanguage('en', this)" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold text-white transition">英</button>
-            <button onclick="setGlobalLanguage('ko', this)" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold text-white transition">韓</button>
+            <button id="btn-ja" onclick="setGlobalLanguage('ja', this)" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-[#00a600] shadow-xs transition">日</button>
+            <button id="btn-en" onclick="setGlobalLanguage('en', this)" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold text-white transition">英</button>
+            <button id="btn-ko" onclick="setGlobalLanguage('ko', this)" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold text-white transition">韓</button>
         </div>
     </header>
 
@@ -88,34 +88,116 @@
     <script>
         let currentLang = 'ja';
         const GAS_URL = "https://script.google.com/macros/s/AKfycbx54C4nncX9H0GWMZGsMR7Mo-vDBPEMkrAB72jLjbCmyMgEVZeDLL2T6Vik8ML9Hwte/exec";
-        const STORAGE_KEY = "mobile_ai_lang_history_v14";
+        const STORAGE_KEY = "mobile_ai_lang_history_v15";
 
         let chatHistory = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
             { role: 'ai', lang: 'ja', step: 1, topic: '歡迎', text: '你好！請輸入你想學的日常對話句子、物品或拍照上傳，我們將以【分階段方式】輕鬆學外語！' }
         ];
 
         let selectedImageDataUrl = null;
+        let selectedImageMimeType = "image/jpeg";
+        let selectedImageBase64 = null;
 
-        window.addEventListener('DOMContentLoaded', renderHistory);
+        // 預先載入瀏覽器語音清單
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => {
+                window.speechSynthesis.getVoices();
+            };
+        }
 
-        // 切換全域語言
-        async function setGlobalLanguage(lang, btnElement) {
-            if (currentLang === lang) return;
-            currentLang = lang;
-            
+        window.addEventListener('DOMContentLoaded', () => {
+            if (chatHistory.length > 0) {
+                const lastAi = [...chatHistory].reverse().find(m => m.role === 'ai' && m.lang);
+                if (lastAi && lastAi.lang) {
+                    currentLang = lastAi.lang;
+                    syncLangButtons(currentLang);
+                }
+            }
+            renderHistory();
+        });
+
+        function syncLangButtons(lang) {
             document.querySelectorAll('.lang-btn').forEach(b => {
                 b.className = "lang-btn px-2.5 py-1 rounded-lg text-xs font-bold text-white transition";
             });
-            btnElement.className = "lang-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-[#00a600] shadow-xs transition";
-            
-            const langNames = { ja: '日語', en: '英語', ko: '韓語' };
-            
-            const lastActiveTopic = chatHistory.slice().reverse().find(m => m.topic && m.topic !== '歡迎');
-            if (lastActiveTopic) {
-                appendMessageToDOM({ role: 'ai', text: `已切換至 ${langNames[lang]}，正在為您轉換主題...` });
-                await requestAIStage(lastActiveTopic.topic, 1, true);
+            const activeBtn = document.getElementById(`btn-${lang}`);
+            if (activeBtn) {
+                activeBtn.className = "lang-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-[#00a600] shadow-xs transition";
+            }
+        }
+
+        // 切換全域語言：畫面即刻轉換最新主題或輸入內容
+        async function setGlobalLanguage(lang, btnElement) {
+            currentLang = lang;
+            syncLangButtons(lang);
+
+            const inputEl = document.getElementById("userInput");
+            const typedText = inputEl.value.trim();
+
+            // 1. 若輸入框已有文字（例如剛打完「早安」），直接當作新主題送出並轉成所選語言
+            if (typedText) {
+                inputEl.value = "";
+                const hasImage = Boolean(selectedImageBase64);
+                const imgBase64 = selectedImageBase64;
+                const imgMime = selectedImageMimeType;
+                removeImage();
+
+                chatHistory.push({ role: 'user', text: hasImage ? `${typedText} [附照片]` : typedText });
+                saveAndRender();
+                await requestAIStage(typedText, 1, {
+                    imageBase64: imgBase64,
+                    mimeType: imgMime,
+                    updateLatestAi: false
+                });
+                return;
+            }
+
+            // 2. 若有圖片預覽，直接辨識並轉換成所選語言
+            if (selectedImageBase64) {
+                const imgBase64 = selectedImageBase64;
+                const imgMime = selectedImageMimeType;
+                removeImage();
+
+                chatHistory.push({ role: 'user', text: "[上傳了圖片]" });
+                saveAndRender();
+                await requestAIStage("照片中的物品與情境", 1, {
+                    imageBase64: imgBase64,
+                    mimeType: imgMime,
+                    updateLatestAi: false
+                });
+                return;
+            }
+
+            // 3. 尋找最近一則有主題的 AI 訊息，直接在該卡片上即時轉換語言
+            let targetIndex = -1;
+            for (let i = chatHistory.length - 1; i >= 0; i--) {
+                const m = chatHistory[i];
+                if (m.role === 'ai' && m.topic && m.topic !== '歡迎') {
+                    targetIndex = i;
+                    break;
+                }
+            }
+
+            if (targetIndex !== -1) {
+                const targetMsg = chatHistory[targetIndex];
+                await requestAIStage(targetMsg.topic, targetMsg.step || 1, {
+                    imageBase64: targetMsg.imageBase64 || null,
+                    mimeType: targetMsg.mimeType || "image/jpeg",
+                    updateLatestAi: true,
+                    targetIndex: targetIndex
+                });
             } else {
-                appendMessageToDOM({ role: 'ai', text: `已切換學習語言：${langNames[lang]}` });
+                const langNames = { ja: '日語', en: '英語', ko: '韓語' };
+                const welcomeIdx = chatHistory.findIndex(m => m.role === 'ai' && m.topic === '歡迎');
+                const updatedWelcome = `你好！目前已切換為【${langNames[lang]}】模式。請輸入想學的日常對話句子、物品或拍照上傳，我們將以【分階段方式】輕鬆學外語！`;
+                if (welcomeIdx !== -1) {
+                    chatHistory[welcomeIdx].lang = lang;
+                    chatHistory[welcomeIdx].text = updatedWelcome;
+                } else {
+                    chatHistory.push({ role: 'ai', lang: lang, step: 1, topic: '歡迎', text: updatedWelcome });
+                }
+                saveAndRender();
             }
         }
 
@@ -125,9 +207,12 @@
         function handleImageSelected(e) {
             const file = e.target.files[0];
             if (!file) return;
+            selectedImageMimeType = file.type || "image/jpeg";
             const reader = new FileReader();
             reader.onload = function(evt) {
                 selectedImageDataUrl = evt.target.result;
+                const parts = selectedImageDataUrl.split(",");
+                selectedImageBase64 = parts.length > 1 ? parts[1] : null;
                 document.getElementById('previewImage').src = selectedImageDataUrl;
                 document.getElementById('previewContainer').classList.remove('hidden');
             };
@@ -136,6 +221,8 @@
 
         function removeImage() {
             selectedImageDataUrl = null;
+            selectedImageBase64 = null;
+            selectedImageMimeType = "image/jpeg";
             document.getElementById('previewContainer').classList.add('hidden');
             document.getElementById('imageInput').value = "";
             document.getElementById('cameraInput').value = "";
@@ -148,7 +235,7 @@
             }
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             const recognition = new SpeechRecognition();
-            recognition.lang = currentLang === 'ja' ? 'ja-JP' : currentLang === 'ko' ? 'ko-KR' : 'en-US';
+            recognition.lang = 'zh-TW';
             
             const micBtn = document.getElementById('micBtn');
             micBtn.className = "h-12 rounded-2xl bg-red-500 text-white flex items-center justify-center text-lg animate-pulse shadow-sm";
@@ -164,9 +251,14 @@
             recognition.start();
         }
 
-        // 🌟 核心修復：使用瀏覽器原生的 SpeechSynthesis 發音，並明確強制指定語系（ja-JP / en-US / ko-KR），解決日文漢字被中文腔讀出的問題
-        function speakSentence(phrase, btnElement) {
-            let cleanText = phrase.replace(/[*#`()（）]/g, '').trim();
+        // 強化多語系 TTS 發音（ja-JP / en-US / ko-KR）
+        function speakSentence(phrase, btnElement, msgLang) {
+            // 移除括號內的中文解釋，避免外語語音引擎讀出中文
+            let cleanText = phrase
+                .replace(/（[^）]*）/g, '')
+                .replace(/\([^)]*\)/g, '')
+                .replace(/[*#`]/g, '')
+                .trim();
             if (!cleanText) return;
 
             if (!('speechSynthesis' in window)) {
@@ -174,95 +266,173 @@
                 return;
             }
 
-            window.speechSynthesis.cancel(); // 停止先前的語音
+            window.speechSynthesis.cancel();
 
-            const icon = btnElement.querySelector('i');
-            const originalClass = icon.className;
-            icon.className = "fa-solid fa-volume-high text-xs text-emerald-600 animate-pulse";
+            const targetLangKey = msgLang || currentLang || 'ja';
+            const langCodeMap = { ja: 'ja-JP', en: 'en-US', ko: 'ko-KR' };
+            const targetLocale = langCodeMap[targetLangKey] || 'ja-JP';
+
+            const icon = btnElement ? btnElement.querySelector('i') : null;
+            const originalClass = icon ? icon.className : '';
+            if (icon) {
+                icon.className = "fa-solid fa-volume-high text-xs text-emerald-600 animate-pulse";
+            }
 
             const utterance = new SpeechSynthesisUtterance(cleanText);
-            const langCodeMap = { ja: 'ja-JP', en: 'en-US', ko: 'ko-KR' };
-            utterance.lang = langCodeMap[currentLang] || 'ja-JP';
-            utterance.rate = 0.9; // 語速調整適中，方便學習聽音
+            utterance.lang = targetLocale;
+            utterance.rate = 0.9;
 
-            utterance.onend = utterance.onerror = () => {
-                icon.className = originalClass;
+            const voices = window.speechSynthesis.getVoices();
+            const prefix = targetLocale.split('-')[0].toLowerCase();
+            const matchedVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+            if (matchedVoice) {
+                utterance.voice = matchedVoice;
+            }
+
+            const resetIcon = () => {
+                if (icon && originalClass) icon.className = originalClass;
             };
+
+            utterance.onend = resetIcon;
+            utterance.onerror = resetIcon;
+
+            // 防止部分行動裝置 onend 未觸發導致圖示卡在動畫
+            setTimeout(resetIcon, Math.max(2500, cleanText.length * 250));
 
             window.speechSynthesis.speak(utterance);
         }
 
         async function sendMessage() {
             const inputField = document.getElementById("userInput");
-            let text = inputField.value.trim();
+            const text = inputField.value.trim();
+            const hasImage = Boolean(selectedImageBase64);
 
-            if (!text && !selectedImageDataUrl) return;
+            if (!text && !hasImage) return;
 
-            const topic = text || "圖片辨識物件";
-            chatHistory.push({ role: 'user', text: text || "[上傳了圖片]" });
-            saveAndRender();
+            const topic = text || "照片中的物品";
+            const imgBase64 = selectedImageBase64;
+            const imgMime = selectedImageMimeType;
+
+            chatHistory.push({
+                role: 'user',
+                text: hasImage ? (text ? `${text} [附照片]` : "[上傳了圖片]") : text
+            });
+
             inputField.value = "";
             removeImage();
+            saveAndRender();
 
-            // 每次送出新主題，固定從【階段一】開始
-            await requestAIStage(topic, 1);
+            await requestAIStage(topic, 1, {
+                imageBase64: imgBase64,
+                mimeType: imgMime,
+                updateLatestAi: false
+            });
         }
 
-        // 請求特定階段的內容
-        async function requestAIStage(topic, stageNum) {
-            const targetLangName = currentLang === 'ja' ? '日語' : currentLang === 'ko' ? '韓語' : '英語';
-            
+        // 請求特定階段內容（支援圖片辨識與即時語言轉換）
+        async function requestAIStage(topic, stageNum = 1, options = {}) {
+            const {
+                imageBase64 = null,
+                mimeType = "image/jpeg",
+                updateLatestAi = false,
+                targetIndex = -1
+            } = options;
+
+            const langCode = currentLang;
+            const targetLangName = langCode === 'ja' ? '日語' : langCode === 'ko' ? '韓語' : '英語';
+
             let stageInstruction = "";
             if (stageNum === 1) {
-                stageInstruction = `請針對主題「${topic}」提供【階段一：核心說法與外語單字】。
-格式要求：
-1. 給出最核心的單字或短句，必須用反引號包起來（例如 \`お仕事ですか\`）。
-2. 附上中文翻譯與短單字解析。精簡扼要，讓使用者能快速秒回掌握。`;
+                stageInstruction = imageBase64
+                    ? `請先仔細辨識這張照片中的主要物品或場景（用繁體中文簡述是什麼物品），再針對「${topic}」提供【階段一：核心說法與外語單字】。\n格式要求：\n1. 先寫出辨識到的物品名稱（繁體中文）。\n2. 給出最核心的${targetLangName}單字或短句，必須用反引號包起來（例如 \`...\`），外語請寫純${targetLangName}，不要在反引號內夾雜中文。\n3. 附上中文翻譯與簡短解析。`
+                    : `請針對主題「${topic}」提供【階段一：核心說法與外語單字】。\n格式要求：\n1. 給出最核心的${targetLangName}單字或短句，必須用反引號包起來（例如 \`...\`），外語請寫純${targetLangName}，不要在反引號內夾雜中文。\n2. 附上中文翻譯與簡短單字解析，精簡扼要。`;
             } else if (stageNum === 2) {
-                stageInstruction = `請針對主題「${topic}」繼續提供【階段二：功能與實用句型】。
-格式要求：
-1. 提供實用的對話句型，必須用反引號包起來（例如 \`明日も仕事がありますか\`）。
-2. 附上中文翻譯與用法說明。`;
+                stageInstruction = `請針對主題「${topic}」繼續提供【階段二：功能與實用句型】。\n格式要求：\n1. 提供實用的${targetLangName}對話句型，必須用反引號包起來（例如 \`...\`），反引號內只放純${targetLangName}。\n2. 附上中文翻譯與用法說明。`;
             } else if (stageNum === 3) {
-                stageInstruction = `請針對主題「${topic}」提供【階段三：生活脈絡與文化故事】。
-格式要求：
-1. 簡述其文化背景或日常生活應用情境。
-2. 如有出現關鍵短句也請用反引號包起來。`;
+                stageInstruction = `請針對主題「${topic}」提供【階段三：生活脈絡與文化故事】。\n格式要求：\n1. 用繁體中文簡述其文化背景或日常生活應用情境。\n2. 如有出現${targetLangName}關鍵短句也請用反引號包起來（反引號內只放純${targetLangName}）。`;
             }
 
-            const systemPrompt = `你是一位專業親切的生活外語導師（目前目標學習語言：${targetLangName}）。請嚴格遵守分階段教學，每次只回答一個階段。`;
+            const systemPrompt = `你是一位專業親切的生活外語導師（目前目標學習語言：${targetLangName}）。請嚴格遵守分階段教學，每次只回答一個階段，說明文字使用繁體中文。`;
 
-            let contentsPayload = [
+            const userParts = [{ text: stageInstruction }];
+            if (imageBase64) {
+                userParts.push({
+                    inline_data: {
+                        mime_type: mimeType,
+                        data: imageBase64
+                    }
+                });
+            }
+
+            const contentsPayload = [
                 { role: 'user', parts: [{ text: systemPrompt }] },
-                { role: 'user', parts: [{ text: stageInstruction }] }
+                { role: 'user', parts: userParts }
             ];
 
-            const loadingIndex = chatHistory.length;
-            chatHistory.push({ role: 'ai', lang: currentLang, step: stageNum, topic: topic, text: `（AI 正在為您編排階段 ${stageNum} 內容...）` });
+            const loadingText = `（正在為您切換並編排【${targetLangName}】階段 ${stageNum} 內容...）`;
+            let activeIndex;
+
+            if (updateLatestAi && targetIndex !== -1 && chatHistory[targetIndex]) {
+                activeIndex = targetIndex;
+                chatHistory[activeIndex] = {
+                    ...chatHistory[activeIndex],
+                    role: 'ai',
+                    lang: langCode,
+                    step: stageNum,
+                    topic: topic,
+                    imageBase64: imageBase64 || chatHistory[activeIndex].imageBase64 || null,
+                    mimeType: mimeType || chatHistory[activeIndex].mimeType || "image/jpeg",
+                    text: loadingText
+                };
+            } else {
+                activeIndex = chatHistory.length;
+                chatHistory.push({
+                    role: 'ai',
+                    lang: langCode,
+                    step: stageNum,
+                    topic: topic,
+                    imageBase64: imageBase64,
+                    mimeType: mimeType,
+                    text: loadingText
+                });
+            }
             saveAndRender();
 
             try {
                 const response = await fetch(GAS_URL, {
                     method: "POST",
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({ contents: contentsPayload })
+                    body: JSON.stringify({
+                        contents: contentsPayload,
+                        targetLang: langCode,
+                        imageBase64: imageBase64,
+                        mimeType: mimeType
+                    })
                 });
 
                 const data = await response.json();
                 if (data.status === 'success') {
-                    chatHistory[loadingIndex] = { 
-                        role: 'ai', 
-                        lang: currentLang, 
-                        step: stageNum, 
-                        topic: topic, 
-                        text: data.reply 
+                    chatHistory[activeIndex] = {
+                        role: 'ai',
+                        lang: langCode,
+                        step: stageNum,
+                        topic: topic,
+                        imageBase64: imageBase64 || (chatHistory[activeIndex] && chatHistory[activeIndex].imageBase64) || null,
+                        mimeType: mimeType,
+                        text: data.reply
                     };
                     saveAndRender();
                 } else {
                     throw new Error(data.message || "回應失敗");
                 }
             } catch (err) {
-                chatHistory[loadingIndex] = { role: 'ai', lang: currentLang, step: stageNum, topic: topic, text: "載入失敗：" + err.message };
+                chatHistory[activeIndex] = {
+                    role: 'ai',
+                    lang: langCode,
+                    step: stageNum,
+                    topic: topic,
+                    text: "載入失敗：" + err.message
+                };
                 saveAndRender();
             }
         }
@@ -271,7 +441,6 @@
             containerDiv.innerHTML = "";
             if (!msgObj.text) return;
 
-            // 1. 渲染文字與反引號發音按鈕
             const parts = msgObj.text.split(/`([^`]+)`/);
             parts.forEach((part, index) => {
                 if (!part) return;
@@ -289,9 +458,10 @@
                     btn.innerHTML = '<i class="fa-solid fa-volume-high text-xs"></i>';
                     
                     const sentenceToSpeak = part;
+                    const msgLang = msgObj.lang || currentLang;
                     btn.onclick = (e) => {
                         e.stopPropagation();
-                        speakSentence(sentenceToSpeak, btn);
+                        speakSentence(sentenceToSpeak, btn, msgLang);
                     };
 
                     span.appendChild(btn);
@@ -302,8 +472,7 @@
                 }
             });
 
-            // 2. 如果是 AI 的訊息，自動在下方帶出「階段推進按鈕」
-            if (msgObj.role === 'ai' && msgObj.step && msgObj.topic && msgObj.topic !== '歡迎' && !msgObj.text.includes('正在為您編排')) {
+            if (msgObj.role === 'ai' && msgObj.step && msgObj.topic && msgObj.topic !== '歡迎' && !msgObj.text.includes('正在為您切換並編排')) {
                 const btnContainer = document.createElement("div");
                 btnContainer.className = "mt-3 pt-2 border-t border-slate-100 flex flex-wrap gap-2";
 
@@ -311,13 +480,19 @@
                     const nextBtn = document.createElement("button");
                     nextBtn.className = "text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl shadow-xs transition active:scale-95 flex items-center gap-1";
                     nextBtn.innerHTML = `<i class="fa-solid fa-arrow-right"></i> 進入階段二：實用句型`;
-                    nextBtn.onclick = () => requestAIStage(msgObj.topic, 2);
+                    nextBtn.onclick = () => requestAIStage(msgObj.topic, 2, {
+                        imageBase64: msgObj.imageBase64 || null,
+                        mimeType: msgObj.mimeType || "image/jpeg"
+                    });
                     btnContainer.appendChild(nextBtn);
                 } else if (msgObj.step === 2) {
                     const nextBtn = document.createElement("button");
                     nextBtn.className = "text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl shadow-xs transition active:scale-95 flex items-center gap-1";
                     nextBtn.innerHTML = `<i class="fa-solid fa-arrow-right"></i> 進入階段三：生活脈絡`;
-                    nextBtn.onclick = () => requestAIStage(msgObj.topic, 3);
+                    nextBtn.onclick = () => requestAIStage(msgObj.topic, 3, {
+                        imageBase64: msgObj.imageBase64 || null,
+                        mimeType: msgObj.mimeType || "image/jpeg"
+                    });
                     btnContainer.appendChild(nextBtn);
                 }
 
@@ -330,7 +505,7 @@
             const div = document.createElement("div");
             div.className = `p-3 rounded-2xl text-xs sm:text-sm max-w-[92%] leading-relaxed whitespace-pre-wrap ${msgObj.role === 'user' ? 'bg-[#00a600] text-white self-end rounded-br-xs' : 'bg-white border border-slate-200 text-slate-800 self-start rounded-bl-xs shadow-2xs'}`;
             
-            if (msgObj.role === 'ai' && !msgObj.text.includes('正在為您編排') && !msgObj.text.includes('已切換')) {
+            if (msgObj.role === 'ai' && !msgObj.text.includes('正在為您切換並編排')) {
                 renderMessageContent(div, msgObj);
             } else {
                 div.textContent = msgObj.text;
@@ -353,7 +528,7 @@
         function clearChat() {
             if (confirm("重新開始新的學習對話嗎？")) {
                 localStorage.removeItem(STORAGE_KEY);
-                chatHistory = [{ role: 'ai', lang: 'ja', step: 1, topic: '歡迎', text: '對話已重置！請輸入想學的日常對話句子、物品或拍照上傳開始分階段學習。' }];
+                chatHistory = [{ role: 'ai', lang: currentLang, step: 1, topic: '歡迎', text: '對話已重置！請輸入想學的日常對話句子、物品或拍照上傳開始分階段學習。' }];
                 renderHistory();
             }
         }
