@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日文每日一詞 Widget</title>
+  <style>
+    :root {
+      --bg-card: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --text-main: #1f2937;
+      --text-sub: #6b7280;
+      --accent-bg: #f3f4f6;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    /* 仿 App Widget 卡片樣式 */
+    .widget-card {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 360px;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    .widget-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .widget-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .refresh-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      cursor: pointer;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 12px;
+      transition: background 0.2s;
+    }
+
+    .refresh-btn:hover {
+      background: var(--accent-bg);
+      color: var(--text-main);
+    }
+
+    .word-main {
+      text-align: center;
+      margin: 12px 0 20px 0;
+    }
+
+    .kanji-hiragana {
+      font-size: 36px;
+      font-weight: bold;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    ruby rt {
+      font-size: 14px;
+      color: var(--primary);
+      font-weight: normal;
+    }
+
+    .katakana-box {
+      font-size: 14px;
+      color: var(--text-sub);
+      background: var(--accent-bg);
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      margin-top: 4px;
+    }
+
+    .meaning {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-top: 8px;
+    }
+
+    .audio-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px auto;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    .audio-btn:active {
+      transform: scale(0.95);
+    }
+
+    .audio-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    .example-section {
+      background: var(--accent-bg);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .example-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .example-ja {
+      font-size: 15px;
+      color: var(--text-main);
+      line-height: 1.4;
+      margin-bottom: 4px;
+    }
+
+    .example-zh {
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="widget-card">
+    <div class="widget-header">
+      <span class="widget-title">今日日文學習</span>
+      <button class="refresh-btn" onclick="getRandomWord()">換一個 ↻</button>
+    </div>
+
+    <div class="word-main">
+      <div class="kanji-hiragana" id="wordDisplay">--</div>
+      <div><span class="katakana-box" id="katakanaDisplay">片假名: --</span></div>
+      <div class="meaning" id="meaningDisplay">--</div>
+    </div>
+
+    <button class="audio-btn" onclick="playAudio()" title="播放發音">
+      <svg viewBox="0 0 24 24">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+      </svg>
+    </button>
+
+    <div class="example-section">
+      <div class="example-label">例文 (例句)</div>
+      <div class="example-ja" id="exampleJaDisplay">--</div>
+      <div class="example-zh" id="exampleZhDisplay">--</div>
+    </div>
+  </div>
+
+  <script>
+    // 單字資料庫範例（可自行增減內容）
+    const vocabularyList = [
+      {
+        word: "櫻花",
+        ruby: "さくら",
+        katakana: "サクラ",
+        meaning: "櫻花",
+        exampleJa: "公園で<ruby>櫻<rt>さくら</rt></ruby>の花が咲いています。",
+        exampleZh: "公園裡的櫻花開了。",
+        speechText: "さくら。公園でさくらの花が咲いています。"
+      },
+      {
+        word: "咖啡",
+        ruby: "コーヒー",
+        katakana: "コーヒー",
+        meaning: "咖啡",
+        exampleJa: "朝、温かい<ruby>珈琲<rt>コーヒー</rt></ruby>を飲みます。",
+        exampleZh: "早上喝熱咖啡。",
+        speechText: "コーヒー。朝、あたたかいコーヒーをのみます。"
+      },
+      {
+        word: "貓",
+        ruby: "ねこ",
+        katakana: "ネコ",
+        meaning: "貓咪",
+        exampleJa: "日向で<ruby>貓<rt>ねこ</rt></ruby>が寝ています。",
+        exampleZh: "貓咪在陽光下睡覺。",
+        speechText: "ねこ。ひなたでねこがねています。"
+      },
+      {
+        word: "相機",
+        ruby: "カメラ",
+        katakana: "カメラ",
+        meaning: "相機",
+        exampleJa: "新しい<ruby>相機<rt>カメラ</rt></ruby>で写真を撮りました。",
+        exampleZh: "用新相機拍了照片。",
+        speechText: "カメラ。あたらしいカメラでしゃしんをとりまし た。"
+      },
+      {
+        word: "散步",
+        ruby: "さんぽ",
+        katakana: "サンポ",
+        meaning: "散步",
+        exampleJa: "夕方、公園を<ruby>散步<rt>さんぽ</rt></ruby>します。",
+        exampleZh: "傍晚在公園散步。",
+        speechText: "さんぽ。ゆうがた、こうえんをさんぽします。"
+      }
+    ];
+
+    let currentWord = null;
+
+    // 發音功能 (使用 Web Speech API)
+    function playAudio() {
+      if (!currentWord) return;
+      window.speechSynthesis.cancel(); // 停止先前的聲音
+      const utterance = new SpeechSynthesisUtterance(currentWord.speechText);
+      utterance.lang = 'ja-JP';
+      utterance.rate = 0.9; // 語速稍慢，適合學習
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // 渲染單字到介面
+    function renderWord(item) {
+      currentWord = item;
+      document.getElementById('wordDisplay').innerHTML = `<ruby>${item.word}<rt>${item.ruby}</rt></ruby>`;
+      document.getElementById('katakanaDisplay').textContent = `片假名: ${item.katakana}`;
+      document.getElementById('meaningDisplay').textContent = item.meaning;
+      document.getElementById('exampleJaDisplay').innerHTML = item.exampleJa;
+      document.getElementById('exampleZhDisplay').textContent = item.exampleZh;
+    }
+
+    // 隨機切換
+    function getRandomWord() {
+      const randomIndex = Math.floor(Math.random() * vocabularyList.length);
+      renderWord(vocabularyList[randomIndex]);
+    }
+
+    // 每日固定單字邏輯
+    function initDailyWord() {
+      const today = new Date().toISOString().slice(0, 10);
+      const savedDate = localStorage.getItem('japanese_widget_date');
+      const savedIndex = localStorage.getItem('japanese_widget_index');
+
+      if (savedDate === today && savedIndex !== null && vocabularyList[savedIndex]) {
+        renderWord(vocabularyList[savedIndex]);
+      } else {
+        const randomIndex = Math.floor(Math.random() * vocabularyList.length);
+        localStorage.setItem('japanese_widget_date', today);
+        localStorage.setItem('japanese_widget_index', randomIndex);
+        renderWord(vocabularyList[randomIndex]);
+      }
+    }
+
+    // 頁面載入時初始化
+    initDailyWord();
+  </script>
+</body>
+</html>
