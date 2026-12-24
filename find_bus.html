@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>附近公車與目的地快搜</title>
+    <title>目的地公車快搜</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -31,8 +31,13 @@
             flex-direction: column;
             gap: 10px;
         }
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #3c4043;
+        }
         input[type="text"] {
-            padding: 12px;
+            padding: 13px;
             border: 1px solid #dadce0;
             border-radius: 8px;
             font-size: 16px;
@@ -56,13 +61,11 @@
         .btn-primary:hover {
             background-color: #1557b0;
         }
-        .btn-success {
-            background-color: #0b8043;
-            color: white;
-        }
         .btn-warning {
             background-color: #f29900;
             color: white;
+            width: 100%;
+            margin-top: 8px;
         }
         .btn-clear {
             background-color: #e0e0e0;
@@ -84,12 +87,15 @@
             margin-bottom: 8px;
             clear: both;
         }
-        .address-box {
-            font-size: 15px;
-            font-weight: bold;
+        .summary-box {
+            background: white;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #dadce0;
+            font-size: 14px;
             color: #202124;
             margin-bottom: 12px;
-            word-break: break-word;
+            line-height: 1.5;
         }
         .alert-box {
             background-color: #fef7e0;
@@ -100,19 +106,7 @@
             font-size: 14px;
             margin-bottom: 12px;
             display: none;
-        }
-        .dest-box {
-            margin-top: 14px;
-            padding-top: 14px;
-            border-top: 1px solid #dadce0;
-            display: none;
-        }
-        .dest-box label {
-            display: block;
-            font-size: 14px;
-            font-weight: bold;
-            color: #202124;
-            margin-bottom: 6px;
+            line-height: 1.5;
         }
         .stop-list {
             display: flex;
@@ -148,13 +142,11 @@
             border-radius: 6px;
             color: white;
         }
-        .link-green { background-color: #34a853; }
-        .link-red { background-color: #ea4335; }
         .action-links {
             display: flex;
             flex-direction: column;
             gap: 8px;
-            margin-top: 10px;
+            margin-top: 12px;
         }
         .full-link {
             display: block;
@@ -166,44 +158,39 @@
             color: white;
         }
         .link-blue { background-color: #1a73e8; }
+        .link-green { background-color: #0b8043; }
+        .link-red { background-color: #ea4335; }
         .link-gray { background-color: #5f6368; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>🚌 附近公車與目的地快搜</h2>
+    <h2>🚌 前往目的地公車快搜</h2>
 
     <div class="form-group">
-        <button class="btn-primary" onclick="startLocate()">📍 偵測目前位置並找 500 公尺公車</button>
+        <label for="destination">🎯 您要前往的目的地：</label>
+        <input type="text" id="destination" placeholder="例如：南港展覽館、台北車站、汐止車站">
+        <button class="btn-primary" onclick="startSearch()">📍 定位並搜尋 500 公尺內公車</button>
     </div>
 
     <!-- 結果顯示區 -->
     <div id="result-container" class="panel">
         <button class="btn-clear" onclick="clearAll()">關閉 / 清除</button>
-        <div class="status" id="status-text">正在偵測位置...</div>
-        <div class="address-box" id="address-text"></div>
+        <div class="status" id="status-text">準備中...</div>
+        <div class="summary-box" id="summary-box"></div>
 
-        <!-- 提醒擴大範圍區塊 -->
+        <!-- 500m 內無合適站牌時的擴大提醒 -->
         <div class="alert-box" id="expand-alert">
             <div id="expand-msg"></div>
-            <div style="margin-top: 8px;">
-                <button class="btn-warning" id="expand-btn" onclick="expandSearchRadius()">擴大搜尋範圍</button>
-            </div>
+            <button class="btn-warning" id="expand-btn" onclick="expandTo1000m()">🔄 擴大範圍至 1000 公尺重新搜尋</button>
         </div>
 
-        <!-- 站牌列表 -->
+        <!-- 主要公車路線連結 -->
+        <div class="action-links" id="main-links"></div>
+
+        <!-- 附近站牌卡片 -->
         <div class="stop-list" id="stop-list"></div>
-
-        <!-- 定位完成後才顯示：目的地輸入區 -->
-        <div class="dest-box" id="dest-section">
-            <label for="destination">🎯 您要去哪裡？</label>
-            <div class="form-group">
-                <input type="text" id="destination" placeholder="輸入目的地，例如：南港展覽館、台北車站">
-                <button class="btn-success" onclick="recommendBusToDestination()">找出適合的公車路線</button>
-            </div>
-            <div class="action-links" id="dest-links"></div>
-        </div>
     </div>
 </div>
 
@@ -211,8 +198,8 @@
     let currentLat = null;
     let currentLon = null;
     let currentAddress = "";
+    let currentDest = "";
     let currentRadius = 500;
-    let currentStops = [];
 
     function calcDistanceMeters(lat1, lon1, lat2, lon2) {
         const R = 6371000;
@@ -224,22 +211,28 @@
         return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
     }
 
-    function startLocate() {
+    function startSearch() {
+        const destInput = document.getElementById('destination').value.trim();
+        if (!destInput) {
+            alert('請先輸入您要前往的目的地！');
+            document.getElementById('destination').focus();
+            return;
+        }
+
+        currentDest = destInput;
+        currentRadius = 500;
+
         const container = document.getElementById('result-container');
         const statusText = document.getElementById('status-text');
-        const addressText = document.getElementById('address-text');
-        const destSection = document.getElementById('dest-section');
+        const summaryBox = document.getElementById('summary-box');
         const expandAlert = document.getElementById('expand-alert');
 
-        currentRadius = 500;
-        currentStops = [];
         container.style.display = 'block';
-        destSection.style.display = 'none';
         expandAlert.style.display = 'none';
+        summaryBox.innerHTML = '';
         document.getElementById('stop-list').innerHTML = '';
-        document.getElementById('dest-links').innerHTML = '';
-        addressText.innerText = '';
-        statusText.innerText = '⏳ 正在取得 GPS 座標...';
+        document.getElementById('main-links').innerHTML = '';
+        statusText.innerText = '⏳ 正在取得您的 GPS 位置...';
 
         if (!navigator.geolocation) {
             statusText.innerText = '❌ 您的瀏覽器不支援地理定位功能。';
@@ -252,7 +245,7 @@
                 currentLon = pos.coords.longitude;
                 currentAddress = `經緯度：${currentLat.toFixed(5)}, ${currentLon.toFixed(5)}`;
 
-                statusText.innerText = '✅ 定位成功！正在解析街道地址...';
+                statusText.innerText = '✅ 定位成功！正在解析目前街道位置...';
                 try {
                     const res = await fetch(
                         `https://nominatim.openstreetmap.org/reverse?format=json&lat=${currentLat}&lon=${currentLon}&accept-language=zh-TW`
@@ -265,10 +258,12 @@
                     console.log('地址解析失敗', e);
                 }
 
-                addressText.innerText = `📍 目前位置：${currentAddress}`;
-                destSection.style.display = 'block';
+                summaryBox.innerHTML = `
+                    <strong>出發地：</strong>${currentAddress}<br>
+                    <strong>目的地：</strong>${currentDest}
+                `;
 
-                await fetchStopsByRadius(currentRadius);
+                await searchBusByRadius(500);
             },
             (error) => {
                 let errMsg = '無法取得位置。';
@@ -281,17 +276,21 @@
         );
     }
 
-    async function fetchStopsByRadius(radius) {
+    async function searchBusByRadius(radius) {
         const statusText = document.getElementById('status-text');
         const stopList = document.getElementById('stop-list');
+        const mainLinks = document.getElementById('main-links');
         const expandAlert = document.getElementById('expand-alert');
         const expandMsg = document.getElementById('expand-msg');
         const expandBtn = document.getElementById('expand-btn');
 
-        statusText.innerText = `⏳ 正在搜尋方圓 ${radius} 公尺內的公車站牌...`;
+        currentRadius = radius;
+        statusText.innerText = `⏳ 正在搜尋方圓 ${radius} 公尺內可前往「${currentDest}」的公車站牌...`;
         stopList.innerHTML = '';
+        mainLinks.innerHTML = '';
         expandAlert.style.display = 'none';
 
+        let stops = [];
         try {
             const overpassQuery = `
                 [out:json][timeout:10];
@@ -307,7 +306,7 @@
             });
             const data = await res.json();
 
-            currentStops = (data.elements || [])
+            stops = (data.elements || [])
                 .map((el) => ({
                     name: (el.tags && (el.tags.name || el.tags['name:zh'])) || '未命名公車站',
                     distance: calcDistanceMeters(currentLat, currentLon, el.lat, el.lon),
@@ -319,84 +318,67 @@
                 .slice(0, 6);
         } catch (e) {
             console.log('站牌查詢失敗', e);
-            currentStops = [];
         }
 
-        if (currentStops.length > 0) {
-            statusText.innerText = `🚏 在 ${radius} 公尺內找到 ${currentStops.length} 個站牌：`;
-            stopList.innerHTML = currentStops.map((s) => {
-                const gSearch = `https://www.google.com/search?q=${encodeURIComponent(s.name + ' 公車 路線 動態')}`;
-                const gMaps = `https://www.google.com/maps/search/${encodeURIComponent(s.name + ' 公車站')}/@${s.lat},${s.lon},17z`;
+        // 建立主要 Google 導航與搜尋連結
+        const mapsDirUrl = `https://www.google.com/maps/dir/?api=1&origin=${currentLat},${currentLon}&destination=${encodeURIComponent(currentDest)}&travelmode=transit`;
+        const refOrigin = stops.length > 0 ? stops[0].name : currentAddress;
+        const gSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(`從 ${refOrigin} 到 ${currentDest} 公車 路線`)}`;
+        const zoomLevel = radius >= 1000 ? 15 : 16;
+        const nearbyMapsUrl = `https://www.google.com/maps/search/${encodeURIComponent('公車站')}/@${currentLat},${currentLon},${zoomLevel}z`;
+
+        if (stops.length > 0) {
+            statusText.innerText = `✅ 在 ${radius} 公尺內找到 ${stops.length} 個站牌，已為您整理前往「${currentDest}」的路線：`;
+
+            mainLinks.innerHTML = `
+                <a href="${mapsDirUrl}" target="_blank" class="full-link link-blue">🗺️ Google 地圖規劃公車路線（${currentDest}）</a>
+                <a href="${gSearchUrl}" target="_blank" class="full-link link-green">🔍 Google 搜尋「${refOrigin} → ${currentDest}」公車</a>
+            `;
+
+            stopList.innerHTML = stops.map((s) => {
+                const stopToDestSearch = `https://www.google.com/search?q=${encodeURIComponent(`${s.name} 到 ${currentDest} 公車`)}`;
+                const stopDirUrl = `https://www.google.com/maps/dir/?api=1&origin=${s.lat},${s.lon}&destination=${encodeURIComponent(currentDest)}&travelmode=transit`;
                 return `
                     <div class="stop-card">
                         <div class="stop-name">${s.name}</div>
-                        <div class="stop-meta">距離約 ${s.distance} 公尺</div>
+                        <div class="stop-meta">距離目前位置約 ${s.distance} 公尺</div>
                         <div class="link-row">
-                            <a href="${gSearch}" target="_blank" class="mini-link link-green">Google 查動態</a>
-                            <a href="${gMaps}" target="_blank" class="mini-link link-red">看站牌位置</a>
+                            <a href="${stopDirUrl}" target="_blank" class="mini-link link-blue">從這站搭車前往</a>
+                            <a href="${stopToDestSearch}" target="_blank" class="mini-link link-green">Google 查此站公車</a>
                         </div>
                     </div>
                 `;
             }).join('');
         } else {
-            statusText.innerText = `⚠️ ${radius} 公尺內沒有找到公車站牌。`;
-            if (radius < 2000) {
-                const nextRadius = radius === 500 ? 1000 : 2000;
-                expandMsg.innerText = `方圓 ${radius} 公尺內沒有適合的公車站牌，建議您擴大搜尋範圍到 ${nextRadius} 公尺。`;
-                expandBtn.innerText = `🔄 擴大範圍至 ${nextRadius} 公尺`;
+            // 500 公尺內找不到站牌時，明確提醒擴大到 1000 公尺
+            if (radius < 1000) {
+                statusText.innerText = `⚠️ 附近 500 公尺內沒有找到適合的公車站牌。`;
+                expandMsg.innerText = `系統在您周圍 500 公尺內找不到公車站牌，建議您擴大範圍到 1000 公尺再搜尋一次！`;
+                expandBtn.style.display = 'block';
+                expandAlert.style.display = 'block';
+            } else {
+                statusText.innerText = `⚠️ 擴大至 1000 公尺仍未抓到站牌資料（可能為地圖資料缺漏）。`;
+                expandMsg.innerText = `建議您直接點擊下方按鈕，由 Google 地圖為您即時規劃前往「${currentDest}」的大眾運輸路線。`;
+                expandBtn.style.display = 'none';
                 expandAlert.style.display = 'block';
             }
+
+            mainLinks.innerHTML = `
+                <a href="${mapsDirUrl}" target="_blank" class="full-link link-blue">🗺️ 直接用 Google 地圖規劃公車路線</a>
+                <a href="${nearbyMapsUrl}" target="_blank" class="full-link link-gray">📍 查看周圍 ${radius}m 內公車站牌</a>
+            `;
         }
     }
 
-    async function expandSearchRadius() {
-        currentRadius = currentRadius === 500 ? 1000 : 2000;
-        await fetchStopsByRadius(currentRadius);
-    }
-
-    function recommendBusToDestination() {
-        const dest = document.getElementById('destination').value.trim();
-        const destLinks = document.getElementById('dest-links');
-        const expandAlert = document.getElementById('expand-alert');
-        const expandMsg = document.getElementById('expand-msg');
-        const expandBtn = document.getElementById('expand-btn');
-
-        if (!dest) {
-            alert('請先輸入目的地，例如：台北車站、南港展覽館');
-            return;
-        }
-
-        // 若目前半徑為 500 公尺且站牌為空，主動再次提醒擴大範圍
-        if (currentStops.length === 0 && currentRadius < 2000) {
-            const nextRadius = currentRadius === 500 ? 1000 : 2000;
-            expandMsg.innerText = `目前 ${currentRadius} 公尺內沒有適合前往「${dest}」的站牌，建議您擴大到 ${nextRadius} 公尺再找一次；也可直接點下方 Google 大眾運輸規劃。`;
-            expandBtn.innerText = `🔄 擴大範圍至 ${nextRadius} 公尺`;
-            expandAlert.style.display = 'block';
-        }
-
-        // 1. Google Maps 大眾運輸路線規劃（鎖定起點為目前 GPS、模式為 transit）
-        const mapsDirUrl = `https://www.google.com/maps/dir/?api=1&origin=${currentLat},${currentLon}&destination=${encodeURIComponent(dest)}&travelmode=transit`;
-
-        // 2. Google Search 推薦公車（帶入目前地址／最近站牌與目的地）
-        const nearestStopText = currentStops.length > 0 ? currentStops[0].name : currentAddress;
-        const gSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(`從 ${nearestStopText} 到 ${dest} 公車 路線 推薦`)}`;
-
-        // 3. 若 500 公尺內找不到適合公車，提供擴大範圍的地圖檢視（15z 約 1km、14z 約 2km）
-        const zoomLevel = currentRadius >= 2000 ? 14 : (currentRadius >= 1000 ? 15 : 16);
-        const widerMapsUrl = `https://www.google.com/maps/search/${encodeURIComponent('公車站')}/@${currentLat},${currentLon},${zoomLevel}z`;
-
-        destLinks.innerHTML = `
-            <a href="${mapsDirUrl}" target="_blank" class="full-link link-blue">🗺️ Google 地圖規劃公車路線（前往 ${dest}）</a>
-            <a href="${gSearchUrl}" target="_blank" class="full-link link-green">🔍 Google 搜尋「${nearestStopText} → ${dest}」推薦公車</a>
-            <a href="${widerMapsUrl}" target="_blank" class="full-link link-gray">📍 在地圖上查看更大範圍的公車站牌</a>
-        `;
+    async function expandTo1000m() {
+        await searchBusByRadius(1000);
     }
 
     function clearAll() {
         document.getElementById('result-container').style.display = 'none';
         document.getElementById('destination').value = '';
         document.getElementById('stop-list').innerHTML = '';
-        document.getElementById('dest-links').innerHTML = '';
+        document.getElementById('main-links').innerHTML = '';
         document.getElementById('expand-alert').style.display = 'none';
     }
 </script>
