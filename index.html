@@ -852,7 +852,7 @@ function isOwnerUnlocked() {
 
 function ensureOwnerUnlocked() {
     if (isOwnerUnlocked()) return true;
-    const input = prompt("請輸入站長動態密碼（8碼 YYYYMMDD）：");
+    const input = prompt("請輸入站長動態密碼：");
     if (input === null) return false;
     if (input.trim() !== getOwnerKey()) {
         alert("密碼不正確。");
