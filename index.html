@@ -641,6 +641,7 @@ html, body {
 }
 
 .save-mine-btn { background: rgba(16, 185, 129, 0.82); }
+.save-mine-btn[data-saved="1"] { background: rgba(5, 150, 105, 0.45); border-color: rgba(167, 243, 208, 0.7); }
 .delete-local-btn { background: rgba(220, 38, 38, 0.72); }
 .retract-public-btn { background: rgba(217, 119, 6, 0.85); }
 
@@ -1186,6 +1187,14 @@ function saveMyItem(item) {
     localStorage.setItem(MY_ITEMS_KEY, JSON.stringify(list.slice(0, 100)));
 }
 
+function isSongSavedToMine(song) {
+    if (!song) return false;
+    if (song.isMine) return true;
+    const targetKey = getSongDedupKey(song);
+    if (!targetKey) return false;
+    return loadMyItems().some(item => getSongDedupKey(item) === targetKey);
+}
+
 function saveSongToMine(song) {
     if (!song) return;
     const list = loadMyItems();
@@ -1229,6 +1238,7 @@ function toggleMyFilter() {
 }
 
 function getSongDedupKey(song) {
+    if (!song) return "";
     if (song.kind === "note") {
         return `note|${(song.title || "").trim()}|${(song.content || song.views || "").trim()}`.toLowerCase();
     }
@@ -1237,8 +1247,11 @@ function getSongDedupKey(song) {
 
 function getDisplaySongs(baseSongs) {
     const myItems = loadMyItems().filter(item => {
-        if (item.kind === "note") return Boolean((item.content || item.views || "").trim());
-        return validateWebUrl(item.productUrl || "", { allowEmpty: false }).ok;
+        if (!item) return false;
+        if (item.kind === "note") {
+            return Boolean((item.content || item.views || item.title || "").trim());
+        }
+        return Boolean((item.productUrl || item.embedCode || item.title || "").trim());
     });
     if (onlyMineMode) {
         return myItems;
@@ -1589,7 +1602,10 @@ function createCardElement(song, songIndex) {
         badges.push(`<span class="contributor-badge">由 ${escapeHtml(song.contributor)} 推薦</span>`);
     }
     if (!song.isMine) {
-        badges.push(`<button type="button" class="save-mine-btn" data-song-index="${songIndex}">存到我的</button>`);
+        const saved = isSongSavedToMine(song);
+        badges.push(
+            `<button type="button" class="save-mine-btn" data-song-index="${songIndex}" ${saved ? 'data-saved="1"' : ''}>${saved ? "已收藏" : "存到我的"}</button>`
+        );
     }
     if (song.isMine && song.localId) {
         badges.push(`<button type="button" class="delete-local-btn" data-local-id="${escapeHtml(song.localId)}">移除</button>`);
