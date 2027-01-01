@@ -68,21 +68,23 @@ html, body {
     to { opacity: 1; transform: scale(1); }
 }
 
-/* 30秒後彈出的選擇提示視窗 (Modal) */
-.choice-modal-overlay {
+/* 通用彈窗遮罩 */
+.choice-modal-overlay,
+.submit-modal-overlay,
+.reader-modal-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(5px);
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(6px);
     z-index: 1000000;
     display: none;
     justify-content: center;
     align-items: center;
-    padding: 20px;
+    padding: 16px;
 }
+
+.submit-modal-overlay { z-index: 1000001; }
+.reader-modal-overlay { z-index: 1000002; }
 
 .choice-modal-card {
     background: #ffffff;
@@ -101,7 +103,7 @@ html, body {
 }
 
 @keyframes scaleUp {
-    from { transform: scale(0.9); opacity: 0; }
+    from { transform: scale(0.92); opacity: 0; }
     to { transform: scale(1); opacity: 1; }
 }
 
@@ -142,9 +144,7 @@ html, body {
     touch-action: manipulation;
 }
 
-.choice-btn-primary:hover {
-    transform: translateY(-2px);
-}
+.choice-btn-primary:hover { transform: translateY(-2px); }
 
 .choice-btn-secondary {
     background: #f1f3f5;
@@ -160,30 +160,16 @@ html, body {
     touch-action: manipulation;
 }
 
-.choice-btn-secondary:hover {
-    background: #e2e6ea;
-}
+.choice-btn-secondary:hover { background: #e2e6ea; }
 
-/* 雙軌新增投稿彈窗 */
-.submit-modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.72);
-    backdrop-filter: blur(6px);
-    z-index: 1000001;
-    display: none;
-    justify-content: center;
-    align-items: center;
-    padding: 16px;
-}
-
+/* 雙模式新增彈窗 */
 .submit-modal-card {
     background: #ffffff;
     color: #111;
     width: 100%;
     max-width: 390px;
     border-radius: 22px;
-    padding: 22px 20px;
+    padding: 20px;
     box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
     display: flex;
     flex-direction: column;
@@ -214,6 +200,34 @@ html, body {
     color: #333;
     font-size: 18px;
     cursor: pointer;
+}
+
+/* 模式切換分頁 */
+.mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: #f2f4f7;
+    padding: 4px;
+    border-radius: 12px;
+}
+
+.mode-tab-btn {
+    border: none;
+    background: transparent;
+    color: #475467;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.mode-tab-btn.active {
+    background: #ffffff;
+    color: #111;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
 }
 
 .form-field {
@@ -257,6 +271,33 @@ html, body {
 
 .form-field input.is-valid {
     border-color: #12b76a;
+}
+
+/* 貼圖選擇列 */
+.sticker-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sticker-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1.5px solid #e4e7ec;
+    background: #fafbfc;
+    font-size: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.sticker-btn.active {
+    border-color: #ff9500;
+    background: #fff3e6;
+    transform: scale(1.08);
 }
 
 /* 公開 / 私人單選區塊 */
@@ -346,6 +387,51 @@ html, body {
     cursor: not-allowed;
 }
 
+/* 全文閱讀小視窗（隨筆模式） */
+.reader-modal-card {
+    background: #fcfaf5;
+    color: #2c2825;
+    width: 100%;
+    max-width: 390px;
+    max-height: 82dvh;
+    overflow-y: auto;
+    border-radius: 22px;
+    padding: 24px 22px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: scaleUp 0.2s ease;
+}
+
+.reader-sticker {
+    font-size: 40px;
+    line-height: 1;
+}
+
+.reader-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1f1b18;
+    line-height: 1.4;
+}
+
+.reader-body {
+    font-size: 15.5px;
+    line-height: 1.85;
+    color: #3a342e;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.reader-meta {
+    font-size: 12.5px;
+    color: #7c7267;
+    border-top: 1px solid #e6dfd3;
+    padding-top: 10px;
+}
+
 /* 電腦版或大螢幕時：置中顯示手機精緻比例框體 */
 @media (min-width: 768px) {
     body {
@@ -395,9 +481,7 @@ html, body {
     transform: translateZ(0);
 }
 
-.reel-container::-webkit-scrollbar {
-    display: none;
-}
+.reel-container::-webkit-scrollbar { display: none; }
 
 .reel-card {
     width: 100%;
@@ -409,6 +493,45 @@ html, body {
     justify-content: center;
     align-items: center;
     background-color: #111;
+    overflow: hidden;
+}
+
+/* 隨筆紙感卡片 */
+.note-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: linear-gradient(160deg, #faf6ee 0%, #efe7d8 100%);
+    color: #2c2825;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 84px 32px 150px 32px;
+}
+
+.note-canvas-sticker {
+    font-size: 56px;
+    line-height: 1.1;
+    margin-bottom: 18px;
+}
+
+.note-canvas-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1f1b18;
+    margin: 0 0 14px 0;
+    line-height: 1.4;
+}
+
+.note-canvas-excerpt {
+    font-size: 16px;
+    line-height: 1.8;
+    color: #463f38;
+    white-space: pre-wrap;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 7;
+    -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
@@ -472,6 +595,15 @@ html, body {
     touch-action: manipulation;
 }
 
+.cover-play-btn.note-read-btn {
+    background-color: #5c4b3b;
+    box-shadow: 0 4px 16px rgba(92, 75, 59, 0.35);
+    animation: none;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+}
+
 .cover-play-btn svg {
     width: 22px;
     height: 22px;
@@ -497,6 +629,10 @@ html, body {
     justify-content: space-between;
     align-items: flex-end;
     pointer-events: none;
+}
+
+.reel-card.is-note .overlay-info {
+    background: linear-gradient(to top, rgba(44,40,37,0.82) 0%, rgba(44,40,37,0.28) 65%, transparent 100%);
 }
 
 .song-text-group {
@@ -704,28 +840,58 @@ html, body {
         </div>
     </div>
 
-    <!-- 3. 雙軌新增連結彈窗 -->
+    <!-- 3. 雙模式新增彈窗（連結／影音 ＋ 純文字／貼圖隨筆） -->
     <div class="submit-modal-overlay" id="submitModalOverlay" onclick="closeSubmitModal()">
         <div class="submit-modal-card" onclick="event.stopPropagation()">
             <div class="submit-modal-header">
-                <h3>＋ 新增我的連結</h3>
+                <h3>＋ 新增我的分享</h3>
                 <button type="button" class="close-modal-btn" onclick="closeSubmitModal()" aria-label="關閉">×</button>
+            </div>
+
+            <div class="mode-tabs">
+                <button type="button" class="mode-tab-btn active" id="tabLinkBtn" onclick="switchSubmitMode('link')">🔗 連結／影音</button>
+                <button type="button" class="mode-tab-btn" id="tabNoteBtn" onclick="switchSubmitMode('note')">📝 文字／貼圖隨筆</button>
             </div>
 
             <form id="contributionForm" onsubmit="handleContributionSubmit(event)">
                 <div class="form-field">
-                    <label for="contribTitle">內容標題 *</label>
-                    <input id="contribTitle" type="text" maxlength="60" required placeholder="例如：下雨天適合讀的一本書">
+                    <label for="contribTitle" id="contribTitleLabel">內容標題 *</label>
+                    <input id="contribTitle" type="text" maxlength="60" placeholder="例如：下雨天適合讀的一本書">
+                </div>
+
+                <!-- 連結模式欄位 -->
+                <div id="linkModeFields">
+                    <div class="form-field">
+                        <label for="contribUrl">分享連結（YouTube 或 HTTPS 網頁）*</label>
+                        <input id="contribUrl" type="url" placeholder="https://www.youtube.com/watch?v=... 或文章網址">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="contribCover">封面圖片網址（選填，HTTPS）</label>
+                        <input id="contribCover" type="url" placeholder="https://live.staticflickr.com/...">
+                    </div>
+                </div>
+
+                <!-- 隨筆模式欄位 -->
+                <div id="noteModeFields" style="display:none;">
+                    <div class="form-field">
+                        <label>選一顆貼圖</label>
+                        <div class="sticker-picker" id="stickerPicker">
+                            <button type="button" class="sticker-btn active" data-sticker="📖">📖</button>
+                            <button type="button" class="sticker-btn" data-sticker="☕">☕</button>
+                            <button type="button" class="sticker-btn" data-sticker="✒️">✒️</button>
+                            <button type="button" class="sticker-btn" data-sticker="🌧️">🌧️</button>
+                            <button type="button" class="sticker-btn" data-sticker="🌿">🌿</button>
+                            <button type="button" class="sticker-btn" data-sticker="🏮">🏮</button>
+                            <button type="button" class="sticker-btn" data-sticker="🎵">🎵</button>
+                            <button type="button" class="sticker-btn" data-sticker="✨">✨</button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="form-field">
-                    <label for="contribUrl">分享連結（YouTube 或 HTTPS 網頁）*</label>
-                    <input id="contribUrl" type="url" required placeholder="https://www.youtube.com/watch?v=... 或文章網址">
-                </div>
-
-                <div class="form-field">
-                    <label for="contribCover">封面圖片網址（選填，HTTPS）</label>
-                    <input id="contribCover" type="url" placeholder="https://live.staticflickr.com/...">
+                    <label for="contribNote" id="contribNoteLabel">一句推薦語或備註（選填）</label>
+                    <textarea id="contribNote" rows="3" maxlength="300" placeholder="記錄為什麼想留下這個連結"></textarea>
                 </div>
 
                 <div class="form-field">
@@ -733,16 +899,11 @@ html, body {
                     <input id="contribAuthor" type="text" maxlength="20" placeholder="例如：台北散步者">
                 </div>
 
-                <div class="form-field">
-                    <label for="contribNote">一句推薦語或備註（選填）</label>
-                    <textarea id="contribNote" rows="2" maxlength="80" placeholder="記錄為什麼想留下這個連結"></textarea>
-                </div>
-
                 <div class="visibility-group">
                     <label class="visibility-option">
                         <input type="radio" name="contribVisibility" value="private" checked>
                         <div>
-                            <div class="visibility-title">只留在這台裝置（私人書籤）</div>
+                            <div class="visibility-title">只留在這台裝置（私人書籤／隨筆）</div>
                             <div class="visibility-desc">僅存於目前瀏覽器，不會上傳到試算表；清除紀錄或換裝置會消失。</div>
                         </div>
                     </label>
@@ -761,29 +922,37 @@ html, body {
 
                 <div class="submit-actions">
                     <button type="button" class="choice-btn-secondary" onclick="closeSubmitModal()">取消</button>
-                    <button type="submit" id="submitContribBtn" class="submit-btn" disabled>儲存連結</button>
+                    <button type="submit" id="submitContribBtn" class="submit-btn" disabled>儲存分享</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- 4. 主畫面框體 -->
+    <!-- 4. 全文閱讀彈窗（隨筆專用） -->
+    <div class="reader-modal-overlay" id="readerModalOverlay" onclick="closeReaderModal()">
+        <div class="reader-modal-card" onclick="event.stopPropagation()">
+            <div class="reader-sticker" id="readerSticker">📖</div>
+            <h3 class="reader-title" id="readerTitle"></h3>
+            <div class="reader-body" id="readerBody"></div>
+            <div class="reader-meta" id="readerMeta"></div>
+            <button type="button" class="choice-btn-secondary" onclick="closeReaderModal()">關閉閱讀</button>
+        </div>
+    </div>
+
+    <!-- 5. 主畫面框體 -->
     <div class="app-frame">
-        <!-- 左上角 Logo 標誌 -->
         <a class="top-brand-badge" href="https://portaly.cc/myezlife" onclick="goToPortal(); return false;" title="點擊前往主入口">
             <img src="https://myezlife.com/eric-logo.gif" alt="Logo" loading="eager">
             <span>活出自己隨心所欲的生活➔</span>
         </a>
 
-        <!-- 右側專屬上下切換按鈕與共創控制條 -->
         <div class="nav-control-bar">
-            <button type="button" class="nav-btn add-btn" onclick="openSubmitModal()" title="新增連結（可選私人或公開）">＋</button>
+            <button type="button" class="nav-btn add-btn" onclick="openSubmitModal()" title="新增連結或隨筆">＋</button>
             <button type="button" class="nav-btn filter-btn" id="myFilterBtn" onclick="toggleMyFilter()" title="切換只看我的 / 全部">我的</button>
             <button type="button" class="nav-btn" onclick="scrollCard('up')" title="上一首 / 上一頁">▲</button>
             <button type="button" class="nav-btn" onclick="scrollCard('down')" title="下一首 / 下一頁">▼</button>
         </div>
 
-        <!-- 影音捲動容器 -->
         <div class="reel-container" id="reelContainer"></div>
     </div>
 
@@ -796,6 +965,8 @@ const DEFAULT_COVER_URL = "https://live.staticflickr.com/65535/55549203944_a7a9f
 
 let onlyMineMode = false;
 let currentRenderedSongs = [];
+let submitMode = "link";
+let selectedSticker = "📖";
 
 const SHORTENER_HOSTS = new Set([
     "bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "buff.ly",
@@ -815,6 +986,7 @@ const BLOCKED_PATH_PATTERNS = [
 
 const FALLBACK_SONGS = [
     {
+        kind: "link",
         title: "生活・簡居・生活 精選推薦",
         views: "🎵 精選推薦",
         contributor: "站長",
@@ -885,12 +1057,46 @@ function validateWebUrl(rawUrl, options = { allowEmpty: false }) {
     return { ok: true, normalized: parsed.toString(), reason: "" };
 }
 
+function switchSubmitMode(mode) {
+    submitMode = mode === "note" ? "note" : "link";
+    const isNote = submitMode === "note";
+
+    document.getElementById("tabLinkBtn").classList.toggle("active", !isNote);
+    document.getElementById("tabNoteBtn").classList.toggle("active", isNote);
+    document.getElementById("linkModeFields").style.display = isNote ? "none" : "block";
+    document.getElementById("noteModeFields").style.display = isNote ? "block" : "none";
+
+    document.getElementById("contribTitleLabel").textContent = isNote ? "隨筆標題（選填）" : "內容標題 *";
+    document.getElementById("contribTitle").placeholder = isNote ? "例如：今日窗邊小記" : "例如：下雨天適合讀的一本書";
+    document.getElementById("contribNoteLabel").textContent = isNote ? "隨筆內容（上限 300 字）*" : "一句推薦語或備註（選填）";
+    document.getElementById("contribNote").placeholder = isNote ? "寫下此刻的心情、書摘或生活片段…" : "記錄為什麼想留下這個連結";
+
+    updateContributionCheckUI();
+}
+
 function updateContributionCheckUI() {
     const title = document.getElementById("contribTitle").value.trim();
+    const note = document.getElementById("contribNote").value.trim();
     const urlInput = document.getElementById("contribUrl");
     const coverInput = document.getElementById("contribCover");
     const statusBox = document.getElementById("urlCheckStatus");
     const submitBtn = document.getElementById("submitContribBtn");
+    const visibility = document.querySelector('input[name="contribVisibility"]:checked')?.value || "private";
+
+    if (submitMode === "note") {
+        if (!note) {
+            statusBox.className = "check-status-box";
+            statusBox.textContent = "寫下幾句隨筆內容並選一顆貼圖，即可儲存或公開分享。";
+            submitBtn.disabled = true;
+            return false;
+        }
+        statusBox.className = "check-status-box ok";
+        statusBox.textContent = visibility === "public"
+            ? "✓ 隨筆已就緒！送出後將同步寫入 Google 試算表並保留在本機。"
+            : "✓ 隨筆已就緒！只會儲存在你這台裝置的私人清單。";
+        submitBtn.disabled = false;
+        return true;
+    }
 
     const urlCheck = validateWebUrl(urlInput.value, { allowEmpty: false });
     const coverCheck = validateWebUrl(coverInput.value, { allowEmpty: true });
@@ -919,7 +1125,6 @@ function updateContributionCheckUI() {
         return false;
     }
 
-    const visibility = document.querySelector('input[name="contribVisibility"]:checked')?.value || "private";
     statusBox.className = "check-status-box ok";
     statusBox.textContent = visibility === "public"
         ? "✓ 通過安全檢查！送出後將寫入 Google 試算表並保留在本機。"
@@ -935,6 +1140,22 @@ function openSubmitModal() {
 
 function closeSubmitModal() {
     document.getElementById("submitModalOverlay").style.display = "none";
+}
+
+function openReaderModal(song) {
+    if (!song) return;
+    document.getElementById("readerSticker").textContent = song.sticker || "📝";
+    document.getElementById("readerTitle").textContent = song.title || "生活隨筆";
+    document.getElementById("readerBody").textContent = song.content || song.views || "";
+    const metaParts = [];
+    if (song.contributor) metaParts.push(`由 ${song.contributor} 分享`);
+    if (song.visibility === "private") metaParts.push("🔒 只留在這台裝置");
+    document.getElementById("readerMeta").textContent = metaParts.join(" ・ ") || "生活・簡居・生活 隨筆";
+    document.getElementById("readerModalOverlay").style.display = "flex";
+}
+
+function closeReaderModal() {
+    document.getElementById("readerModalOverlay").style.display = "none";
 }
 
 function loadMyItems() {
@@ -955,7 +1176,7 @@ function saveMyItem(item) {
 
 function deleteMyItem(localId) {
     if (!localId) return;
-    if (!confirm("確定要從這台裝置移除這筆連結嗎？")) return;
+    if (!confirm("確定要從這台裝置移除這筆內容嗎？")) return;
     const next = loadMyItems().filter(item => item.localId !== localId);
     localStorage.setItem(MY_ITEMS_KEY, JSON.stringify(next));
     refreshDisplay();
@@ -967,17 +1188,23 @@ function toggleMyFilter() {
     if (btn) {
         btn.classList.toggle("active", onlyMineMode);
         btn.textContent = onlyMineMode ? "全部" : "我的";
-        btn.title = onlyMineMode ? "切回全部內容" : "只看我新增的連結";
+        btn.title = onlyMineMode ? "切回全部內容" : "只看我新增的內容";
     }
     refreshDisplay();
 }
 
 function getSongDedupKey(song) {
+    if (song.kind === "note") {
+        return `note|${(song.title || "").trim()}|${(song.content || song.views || "").trim()}`.toLowerCase();
+    }
     return (song.productUrl || song.embedCode || song.title || "").trim().toLowerCase();
 }
 
 function getDisplaySongs(baseSongs) {
-    const myItems = loadMyItems().filter(item => validateWebUrl(item.productUrl || "", { allowEmpty: false }).ok);
+    const myItems = loadMyItems().filter(item => {
+        if (item.kind === "note") return Boolean((item.content || item.views || "").trim());
+        return validateWebUrl(item.productUrl || "", { allowEmpty: false }).ok;
+    });
     if (onlyMineMode) {
         return myItems;
     }
@@ -999,28 +1226,54 @@ async function handleContributionSubmit(event) {
     event.preventDefault();
     if (!updateContributionCheckUI()) return;
 
-    const title = document.getElementById("contribTitle").value.trim();
-    const urlCheck = validateWebUrl(document.getElementById("contribUrl").value, { allowEmpty: false });
-    const coverCheck = validateWebUrl(document.getElementById("contribCover").value, { allowEmpty: true });
+    const rawTitle = document.getElementById("contribTitle").value.trim();
     const author = document.getElementById("contribAuthor").value.trim() || "我";
     const note = document.getElementById("contribNote").value.trim();
     const visibility = document.querySelector('input[name="contribVisibility"]:checked')?.value || "private";
 
-    const videoId = extractYouTubeId(urlCheck.normalized);
-    const newSong = {
-        localId: "my_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        title,
-        views: note ? `💬 ${note}` : (visibility === "public" ? "✨ 公開分享" : "🔖 我的收藏"),
-        contributor: author,
-        visibility,
-        isMine: true,
-        isCustomCover: true,
-        coverClass: "",
-        coverUrl: coverCheck.normalized || DEFAULT_COVER_URL,
-        productUrl: urlCheck.normalized,
-        embedCode: videoId ? buildEmbedCode(videoId) : "",
-        createdAt: new Date().toISOString()
-    };
+    let newSong;
+
+    if (submitMode === "note") {
+        newSong = {
+            localId: "my_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            kind: "note",
+            sticker: selectedSticker,
+            title: rawTitle || `${selectedSticker} 生活隨筆`,
+            content: note,
+            views: `${selectedSticker} 隨筆小記`,
+            contributor: author,
+            visibility,
+            isMine: true,
+            isCustomCover: false,
+            coverClass: "",
+            coverUrl: "",
+            productUrl: "",
+            embedCode: "",
+            createdAt: new Date().toISOString()
+        };
+    } else {
+        const urlCheck = validateWebUrl(document.getElementById("contribUrl").value, { allowEmpty: false });
+        const coverCheck = validateWebUrl(document.getElementById("contribCover").value, { allowEmpty: true });
+        const videoId = extractYouTubeId(urlCheck.normalized);
+
+        newSong = {
+            localId: "my_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            kind: "link",
+            sticker: "",
+            title: rawTitle,
+            content: "",
+            views: note ? `💬 ${note}` : (visibility === "public" ? "✨ 公開分享" : "🔖 我的收藏"),
+            contributor: author,
+            visibility,
+            isMine: true,
+            isCustomCover: true,
+            coverClass: "",
+            coverUrl: coverCheck.normalized || DEFAULT_COVER_URL,
+            productUrl: urlCheck.normalized,
+            embedCode: videoId ? buildEmbedCode(videoId) : "",
+            createdAt: new Date().toISOString()
+        };
+    }
 
     saveMyItem(newSong);
 
@@ -1038,13 +1291,12 @@ async function handleContributionSubmit(event) {
     }
 
     document.getElementById("contributionForm").reset();
+    switchSubmitMode("link");
     closeSubmitModal();
     refreshDisplay();
 
     if (visibility === "public") {
-        alert(SUBMIT_ENDPOINT
-            ? "已保留在你的裝置，並同步送出至 Google 試算表！"
-            : "已先存在你的裝置（尚未填入 GAS 寫入網址，所以暫未同步到試算表）。");
+        alert("已保留在你的裝置，並同步送出至 Google 試算表！");
     } else {
         alert("已存入這台裝置的私人清單！");
     }
@@ -1156,11 +1408,16 @@ function extractYouTubeId(value) {
     return match ? match[1] : "";
 }
 
+function extractLeadingEmoji(text) {
+    const match = String(text || "").trim().match(/^(\p{Extended_Pictographic})/u);
+    return match ? match[1] : "📝";
+}
+
 function rowsToSongs(rows) {
     if (!rows.length) return [];
     const headers = rows[0];
     const titleCol = findColumn(headers, ["歌曲名稱", "歌曲", "歌名", "title", "song", "name"]);
-    const viewsCol = findColumn(headers, ["熱門標籤", "views", "標籤", "分類", "描述"]);
+    const viewsCol = findColumn(headers, ["熱門標籤", "views", "標籤", "分類", "描述", "隨筆內容", "內容"]);
     const coverCol = findColumn(headers, ["封面樣式", "封面圖片網址", "coverclass", "coverurl", "封面"]);
     const videoCol = findColumn(headers, ["youtube網址", "youtube連結", "影片網址", "影片連結", "video", "videoid", "youtubeid", "embedcode", "連結", "網址"]);
     const productCol = findColumn(headers, ["產品網址", "產品連結", "外部連結", "producturl", "link", "url"]);
@@ -1174,13 +1431,34 @@ function rowsToSongs(rows) {
 
     return dataRows.map(row => {
         const title = String(row[titleIndex] || "").trim();
+        const rawViews = viewsCol >= 0 && row[viewsCol] ? String(row[viewsCol]).trim() : "";
         const videoValue = String(row[videoIndex] || "").trim();
         const videoId = extractYouTubeId(videoValue);
         const productUrl = productCol >= 0 ? String(row[productIndex] || "").trim() : "";
         const status = statusCol >= 0 ? String(row[statusCol] || "").trim() : "";
 
-        if (!title || (!videoId && !productUrl)) return null;
         if (status && !["OK", "AUTO_OK", "公開"].includes(status.toUpperCase())) return null;
+
+        const isNote = !videoId && !productUrl;
+        if (isNote) {
+            if (!title && !rawViews) return null;
+            const sticker = extractLeadingEmoji(title || rawViews);
+            return {
+                kind: "note",
+                sticker,
+                title: title || `${sticker} 生活隨筆`,
+                content: rawViews,
+                views: `${sticker} 隨筆小記`,
+                contributor: authorCol >= 0 && row[authorCol] ? String(row[authorCol]).trim() : "",
+                isCustomCover: false,
+                coverClass: "",
+                coverUrl: "",
+                productUrl: "",
+                embedCode: ""
+            };
+        }
+
+        if (!title) return null;
 
         const coverValue = coverCol >= 0 ? String(row[coverCol] || "").trim() : "";
         let coverUrl = "";
@@ -1193,8 +1471,11 @@ function rowsToSongs(rows) {
         }
 
         return {
+            kind: "link",
+            sticker: "",
             title,
-            views: viewsCol >= 0 && row[viewsCol] ? String(row[viewsCol]).trim() : "🎵 精彩推薦",
+            content: "",
+            views: rawViews || "🎵 精彩推薦",
             contributor: authorCol >= 0 && row[authorCol] ? String(row[authorCol]).trim() : "",
             isCustomCover: true,
             coverClass,
@@ -1250,7 +1531,7 @@ async function fetchRemoteCSV() {
         if (!response.ok) throw new Error("CSV 載入失敗（HTTP " + response.status + "）");
         const csvText = await response.text();
         const songs = rowsToSongs(parseCSV(csvText.replace(/^\uFEFF/, "")));
-        if (!songs.length) throw new Error("CSV 中找不到有效歌曲");
+        if (!songs.length) throw new Error("CSV 中找不到有效內容");
         return songs;
     } finally {
         clearTimeout(timeoutId);
@@ -1259,17 +1540,9 @@ async function fetchRemoteCSV() {
 
 function createCardElement(song, songIndex) {
     const card = document.createElement('div');
-    card.className = 'reel-card';
+    const isNote = song.kind === "note";
+    card.className = 'reel-card' + (isNote ? ' is-note' : '');
     card.dataset.songIndex = String(songIndex);
-
-    let coverHtml = '';
-    const effectiveCoverUrl = song.coverUrl || DEFAULT_COVER_URL;
-    if (song.isCustomCover) {
-        const extraClass = song.coverClass ? ` ${song.coverClass}` : '';
-        const bgStyle = ` style="background-image:linear-gradient(to top, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.15) 100%),url('${effectiveCoverUrl.replace(/'/g, "%27")}');"`;
-        coverHtml = `<div class="custom-cover-layer${extraClass}"${bgStyle}></div>`;
-        card.dataset.hasCover = "true";
-    }
 
     const badges = [];
     if (song.visibility === "private") {
@@ -1279,6 +1552,41 @@ function createCardElement(song, songIndex) {
     }
     if (song.isMine && song.localId) {
         badges.push(`<button type="button" class="delete-local-btn" data-local-id="${escapeHtml(song.localId)}">移除</button>`);
+    }
+
+    if (isNote) {
+        card.innerHTML = `
+            <div class="note-canvas">
+                <div class="note-canvas-sticker">${escapeHtml(song.sticker || "📝")}</div>
+                <h2 class="note-canvas-title">${escapeHtml(song.title)}</h2>
+                <div class="note-canvas-excerpt">${escapeHtml(song.content || song.views || "")}</div>
+            </div>
+            <div class="overlay-info">
+                <div class="song-text-group">
+                    <div class="song-title">${escapeHtml(song.title)}</div>
+                    <div class="song-meta-row">
+                        <div class="song-views">${escapeHtml(song.views || "隨筆小記")}</div>
+                        ${badges.join("")}
+                    </div>
+                </div>
+                <div class="cover-play-btn-wrapper" data-action="read">
+                    <div class="cover-play-btn note-read-btn">全文</div>
+                </div>
+            </div>
+        `;
+        card.dataset.hasCover = "false";
+        card.dataset.embed = "";
+        card.dataset.productUrl = "";
+        return card;
+    }
+
+    let coverHtml = '';
+    const effectiveCoverUrl = song.coverUrl || DEFAULT_COVER_URL;
+    if (song.isCustomCover) {
+        const extraClass = song.coverClass ? ` ${song.coverClass}` : '';
+        const bgStyle = ` style="background-image:linear-gradient(to top, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.15) 100%),url('${effectiveCoverUrl.replace(/'/g, "%27")}');"`;
+        coverHtml = `<div class="custom-cover-layer${extraClass}"${bgStyle}></div>`;
+        card.dataset.hasCover = "true";
     }
 
     card.innerHTML = `
@@ -1322,6 +1630,16 @@ function bindContainerDelegation(container) {
             return;
         }
 
+        const readBtn = event.target.closest('[data-action="read"]');
+        if (readBtn) {
+            const card = readBtn.closest(".reel-card");
+            if (!card) return;
+            const songIndex = Number(card.dataset.songIndex);
+            const songObj = Number.isInteger(songIndex) ? currentRenderedSongs[songIndex] : null;
+            openReaderModal(songObj);
+            return;
+        }
+
         const playBtn = event.target.closest('[data-action="play"]');
         if (playBtn) {
             const card = playBtn.closest(".reel-card");
@@ -1352,8 +1670,8 @@ function initReels(songDatabase) {
         currentRenderedSongs = [];
         container.innerHTML = `
             <div class="empty-state">
-                <h3>這裡還沒有你的連結</h3>
-                <p>點右側「＋」新增一筆，可以選擇只留在這台裝置，<br>或公開分享給大家。</p>
+                <h3>這裡還沒有你的內容</h3>
+                <p>點右側「＋」新增一筆連結或隨筆，<br>可以選擇只留在這台裝置，或公開分享給大家。</p>
                 <button type="button" class="choice-btn-primary" onclick="openSubmitModal()">＋ 新增第一筆</button>
             </div>
         `;
@@ -1366,8 +1684,9 @@ function initReels(songDatabase) {
         : [...songDatabase].sort(() => 0.5 - Math.random());
     const totalOriginal = shuffledSongs.length;
 
-    if (shuffledSongs[0]) {
-        preloadImage(shuffledSongs[0].coverUrl || DEFAULT_COVER_URL);
+    const firstLink = shuffledSongs.find(s => s.kind !== "note");
+    if (firstLink) {
+        preloadImage(firstLink.coverUrl || DEFAULT_COVER_URL);
     }
 
     const fragment = document.createDocumentFragment();
@@ -1387,7 +1706,10 @@ function initReels(songDatabase) {
         const randomOffset = Math.floor(Math.random() * totalOriginal);
         const targetIndex = totalOriginal + randomOffset;
         container.scrollTop = cards[targetIndex].offsetTop;
-        preloadImage(infiniteSongs[targetIndex]?.coverUrl || DEFAULT_COVER_URL);
+        const targetSong = infiniteSongs[targetIndex];
+        if (targetSong && targetSong.kind !== "note") {
+            preloadImage(targetSong.coverUrl || DEFAULT_COVER_URL);
+        }
     } else {
         container.scrollTop = 0;
     }
@@ -1418,6 +1740,7 @@ function initReels(songDatabase) {
         entries.forEach(entry => {
             const card = entry.target;
             const wrapper = card.querySelector('.video-wrapper');
+            if (!wrapper) return;
             const hasCover = card.dataset.hasCover === "true";
 
             if (entry.isIntersecting) {
@@ -1451,7 +1774,7 @@ function playCustomSong(btnWrapper, cardEl, songObj) {
     const embedCode = card.dataset.embed;
     const productUrl = card.dataset.productUrl;
 
-    if (embedCode) {
+    if (embedCode && wrapper) {
         if (!wrapper.hasChildNodes()) {
             wrapper.innerHTML = embedCode;
         }
@@ -1468,12 +1791,19 @@ function playCustomSong(btnWrapper, cardEl, songObj) {
 document.addEventListener("DOMContentLoaded", function () {
     const splashTimer = setTimeout(hideSplash, 600);
 
-    ["contribTitle", "contribUrl", "contribCover"].forEach(id => {
+    ["contribTitle", "contribUrl", "contribCover", "contribNote"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener("input", updateContributionCheckUI);
     });
     document.querySelectorAll('input[name="contribVisibility"]').forEach(radio => {
         radio.addEventListener("change", updateContributionCheckUI);
+    });
+    document.querySelectorAll("#stickerPicker .sticker-btn").forEach(btn => {
+        btn.addEventListener("click", function() {
+            document.querySelectorAll("#stickerPicker .sticker-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            selectedSticker = btn.dataset.sticker || "📖";
+        });
     });
 
     const cachedSongs = loadCachedBaseSongs();
