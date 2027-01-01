@@ -962,7 +962,6 @@ async function retractPublicItem(song) {
     if (!song) return;
     if (!confirm(`確定要將「${song.title || "這則隨筆"}」從公開撤回，並轉回這台裝置的私人草稿嗎？`)) return;
 
-    // 1. 本機保留為私人草稿，避免遺失文字或連結
     const list = loadMyItems();
     const targetKey = getSongDedupKey(song);
     let foundInLocal = false;
@@ -983,7 +982,6 @@ async function retractPublicItem(song) {
     }
     localStorage.setItem(MY_ITEMS_KEY, JSON.stringify(updatedList.slice(0, 100)));
 
-    // 2. 通知 GAS 將試算表對應列改為 HIDDEN
     if (SUBMIT_ENDPOINT) {
         try {
             await fetch(SUBMIT_ENDPOINT, {
@@ -1534,9 +1532,10 @@ function loadCachedBaseSongs() {
 
 async function fetchRemoteCSV() {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
     try {
-        const response = await fetch(CSV_URL, {
+        const freshUrl = CSV_URL + (CSV_URL.includes("?") ? "&" : "?") + "t=" + Date.now();
+        const response = await fetch(freshUrl, {
             cache: "no-store",
             signal: controller.signal
         });
