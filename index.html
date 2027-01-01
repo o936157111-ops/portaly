@@ -960,7 +960,7 @@ async function retractPublicItem(song) {
         return;
     }
     if (!song) return;
-    if (!confirm(`確定要將「${song.title}」從公開撤回，並轉回這台裝置的私人草稿嗎？`)) return;
+    if (!confirm(`確定要將「${song.title || "這則隨筆"}」從公開撤回，並轉回這台裝置的私人草稿嗎？`)) return;
 
     // 1. 本機保留為私人草稿，避免遺失文字或連結
     const list = loadMyItems();
@@ -993,7 +993,7 @@ async function retractPublicItem(song) {
                 body: JSON.stringify({
                     action: "retract",
                     ownerKey: getOwnerRetractKey(),
-                    title: song.title,
+                    title: song.title || "",
                     productUrl: song.productUrl || "",
                     localId: song.localId || ""
                 })
@@ -1154,7 +1154,10 @@ function closeSubmitModal() {
 function openReaderModal(song) {
     if (!song) return;
     document.getElementById("readerSticker").textContent = song.sticker || "📝";
-    document.getElementById("readerTitle").textContent = song.title || "生活隨筆";
+    const titleEl = document.getElementById("readerTitle");
+    const hasRealTitle = Boolean(song.title && song.title.trim() && song.title.trim() !== `${song.sticker || "📝"} 生活隨筆`);
+    titleEl.textContent = hasRealTitle ? song.title : "";
+    titleEl.style.display = hasRealTitle ? "block" : "none";
     document.getElementById("readerBody").textContent = song.content || song.views || "";
     const metaParts = [];
     if (song.contributor) metaParts.push(`由 ${song.contributor} 分享`);
@@ -1247,7 +1250,7 @@ async function handleContributionSubmit(event) {
             localId: "my_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
             kind: "note",
             sticker: selectedSticker,
-            title: rawTitle || `${selectedSticker} 生活隨筆`,
+            title: rawTitle,
             content: note,
             views: `${selectedSticker} 隨筆小記`,
             contributor: author,
@@ -1455,7 +1458,7 @@ function rowsToSongs(rows) {
             return {
                 kind: "note",
                 sticker,
-                title: title || `${sticker} 生活隨筆`,
+                title,
                 content: rawViews,
                 views: `${sticker} 隨筆小記`,
                 contributor: authorCol >= 0 && row[authorCol] ? String(row[authorCol]).trim() : "",
@@ -1569,15 +1572,15 @@ function createCardElement(song, songIndex) {
     }
 
     if (isNote) {
+        const hasRealTitle = Boolean(song.title && song.title.trim() && song.title.trim() !== `${song.sticker || "📝"} 生活隨筆`);
         card.innerHTML = `
             <div class="note-canvas">
                 <div class="note-canvas-sticker">${escapeHtml(song.sticker || "📝")}</div>
-                <h2 class="note-canvas-title">${escapeHtml(song.title)}</h2>
+                ${hasRealTitle ? `<h2 class="note-canvas-title">${escapeHtml(song.title)}</h2>` : ''}
                 <div class="note-canvas-excerpt">${escapeHtml(song.content || song.views || "")}</div>
             </div>
             <div class="overlay-info">
                 <div class="song-text-group">
-                    <div class="song-title">${escapeHtml(song.title)}</div>
                     <div class="song-meta-row">
                         <div class="song-views">${escapeHtml(song.views || "隨筆小記")}</div>
                         ${badges.join("")}
