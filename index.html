@@ -929,7 +929,7 @@ function syncOwnerButtonUI() {
     const unlocked = isOwnerUnlocked();
     btn.classList.toggle("unlocked", unlocked);
     btn.textContent = unlocked ? "🔓" : "🔐";
-    btn.title = unlocked ? "站長撤回模式已解鎖（點擊上鎖）" : "輸入當日站長暗號解鎖撤回公開";
+    btn.title = unlocked ? "站長撤回模式已解鎖（點擊上鎖）" : "站長撤回模式";
 }
 
 function toggleOwnerMode() {
@@ -941,7 +941,7 @@ function toggleOwnerMode() {
         return;
     }
 
-    const input = prompt("請輸入今日站長撤回暗號（YYYYMMDD）：");
+    const input = prompt("請輸入站長撤回暗號：");
     if (input === null) return;
     if (input.trim() !== getOwnerRetractKey()) {
         alert("暗號不正確。");
