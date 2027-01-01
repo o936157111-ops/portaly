@@ -202,7 +202,6 @@ html, body {
     cursor: pointer;
 }
 
-/* 模式切換分頁 */
 .mode-tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -273,7 +272,6 @@ html, body {
     border-color: #12b76a;
 }
 
-/* 貼圖選擇列 */
 .sticker-picker {
     display: flex;
     flex-wrap: wrap;
@@ -300,7 +298,6 @@ html, body {
     transform: scale(1.08);
 }
 
-/* 公開 / 私人單選區塊 */
 .visibility-group {
     display: flex;
     flex-direction: column;
@@ -387,7 +384,7 @@ html, body {
     cursor: not-allowed;
 }
 
-/* 全文閱讀小視窗（隨筆模式） */
+/* 全文閱讀小視窗 */
 .reader-modal-card {
     background: #fcfaf5;
     color: #2c2825;
@@ -404,35 +401,12 @@ html, body {
     animation: scaleUp 0.2s ease;
 }
 
-.reader-sticker {
-    font-size: 40px;
-    line-height: 1;
-}
+.reader-sticker { font-size: 40px; line-height: 1; }
+.reader-title { margin: 0; font-size: 20px; font-weight: 700; color: #1f1b18; line-height: 1.4; }
+.reader-body { font-size: 15.5px; line-height: 1.85; color: #3a342e; white-space: pre-wrap; word-break: break-word; }
+.reader-meta { font-size: 12.5px; color: #7c7267; border-top: 1px solid #e6dfd3; padding-top: 10px; }
 
-.reader-title {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 700;
-    color: #1f1b18;
-    line-height: 1.4;
-}
-
-.reader-body {
-    font-size: 15.5px;
-    line-height: 1.85;
-    color: #3a342e;
-    white-space: pre-wrap;
-    word-break: break-word;
-}
-
-.reader-meta {
-    font-size: 12.5px;
-    color: #7c7267;
-    border-top: 1px solid #e6dfd3;
-    padding-top: 10px;
-}
-
-/* 電腦版或大螢幕時：置中顯示手機精緻比例框體 */
+/* 電腦版或大螢幕 */
 @media (min-width: 768px) {
     body {
         display: flex;
@@ -454,7 +428,7 @@ html, body {
     }
 }
 
-/* 手機版：直接強制 100% 全螢幕覆蓋 */
+/* 手機版 */
 @media (max-width: 767px) {
     .app-frame {
         width: 100vw;
@@ -496,7 +470,6 @@ html, body {
     overflow: hidden;
 }
 
-/* 隨筆紙感卡片 */
 .note-canvas {
     position: absolute;
     inset: 0;
@@ -509,20 +482,8 @@ html, body {
     padding: 84px 32px 150px 32px;
 }
 
-.note-canvas-sticker {
-    font-size: 56px;
-    line-height: 1.1;
-    margin-bottom: 18px;
-}
-
-.note-canvas-title {
-    font-size: 22px;
-    font-weight: 700;
-    color: #1f1b18;
-    margin: 0 0 14px 0;
-    line-height: 1.4;
-}
-
+.note-canvas-sticker { font-size: 56px; line-height: 1.1; margin-bottom: 18px; }
+.note-canvas-title { font-size: 22px; font-weight: 700; color: #1f1b18; margin: 0 0 14px 0; line-height: 1.4; }
 .note-canvas-excerpt {
     font-size: 16px;
     line-height: 1.8;
@@ -575,10 +536,7 @@ html, body {
     transition: opacity 0.35s ease;
 }
 
-.custom-cover-layer.fade-out {
-    opacity: 0;
-    pointer-events: none;
-}
+.custom-cover-layer.fade-out { opacity: 0; pointer-events: none; }
 
 .cover-play-btn {
     width: 52px;
@@ -604,12 +562,7 @@ html, body {
     font-weight: 700;
 }
 
-.cover-play-btn svg {
-    width: 22px;
-    height: 22px;
-    fill: #ffffff;
-    transform: translateX(2px);
-}
+.cover-play-btn svg { width: 22px; height: 22px; fill: #ffffff; transform: translateX(2px); }
 
 @keyframes pulse {
     0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.6); }
@@ -635,18 +588,8 @@ html, body {
     background: linear-gradient(to top, rgba(44,40,37,0.82) 0%, rgba(44,40,37,0.28) 65%, transparent 100%);
 }
 
-.song-text-group {
-    pointer-events: auto;
-    flex-grow: 1;
-    margin-right: 16px;
-}
-
-.cover-play-btn-wrapper {
-    pointer-events: auto;
-    margin-top: 10px;
-    display: flex;
-    justify-content: flex-start;
-}
+.song-text-group { pointer-events: auto; flex-grow: 1; margin-right: 16px; }
+.cover-play-btn-wrapper { pointer-events: auto; margin-top: 10px; display: flex; justify-content: flex-start; }
 
 .song-title {
     font-size: 16px;
@@ -656,12 +599,7 @@ html, body {
     text-shadow: 0 1px 3px rgba(0,0,0,0.8);
 }
 
-.song-meta-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-}
+.song-meta-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
 .song-views {
     font-size: 12px;
@@ -691,15 +629,18 @@ html, body {
     border-radius: 12px;
 }
 
-.delete-local-btn {
+.delete-local-btn,
+.retract-public-btn {
     font-size: 11px;
     color: #fff;
-    background: rgba(220, 38, 38, 0.72);
     border: 1px solid rgba(255, 255, 255, 0.35);
     padding: 3px 9px;
     border-radius: 12px;
     cursor: pointer;
 }
+
+.delete-local-btn { background: rgba(220, 38, 38, 0.72); }
+.retract-public-btn { background: rgba(217, 119, 6, 0.85); }
 
 .top-brand-badge {
     position: absolute;
@@ -721,27 +662,9 @@ html, body {
     box-shadow: 0 4px 12px rgba(0,0,0,0.25);
 }
 
-.top-brand-badge:hover {
-    transform: scale(1.03);
-    background: rgba(0, 0, 0, 0.75);
-}
-
-.top-brand-badge img {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 1.5px solid rgba(255, 255, 255, 0.9);
-    pointer-events: none;
-}
-
-.top-brand-badge span {
-    color: #fff;
-    font-size: 12px;
-    font-weight: 500;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-    pointer-events: none;
-}
+.top-brand-badge:hover { transform: scale(1.03); background: rgba(0, 0, 0, 0.75); }
+.top-brand-badge img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255, 255, 255, 0.9); pointer-events: none; }
+.top-brand-badge span { color: #fff; font-size: 12px; font-weight: 500; text-shadow: 0 1px 2px rgba(0,0,0,0.5); pointer-events: none; }
 
 /* 右側控制條 */
 .nav-control-bar {
@@ -751,7 +674,7 @@ html, body {
     transform: translateY(-50%);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     z-index: 99998;
     pointer-events: auto;
 }
@@ -781,21 +704,12 @@ html, body {
     font-weight: 700;
 }
 
-.nav-btn.filter-btn {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-}
+.nav-btn.filter-btn { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; }
+.nav-btn.filter-btn.active { background: rgba(16, 185, 129, 0.88); border-color: rgba(209, 250, 229, 0.9); }
+.nav-btn.owner-btn { font-size: 15px; }
+.nav-btn.owner-btn.unlocked { background: rgba(217, 119, 6, 0.92); border-color: #fde68a; }
 
-.nav-btn.filter-btn.active {
-    background: rgba(16, 185, 129, 0.88);
-    border-color: rgba(209, 250, 229, 0.9);
-}
-
-.nav-btn:hover {
-    background: rgba(255, 59, 48, 0.85);
-    transform: scale(1.1);
-}
+.nav-btn:hover { background: rgba(255, 59, 48, 0.85); transform: scale(1.1); }
 
 .empty-state {
     width: 100%;
@@ -811,24 +725,17 @@ html, body {
     gap: 12px;
 }
 
-.empty-state p {
-    margin: 0;
-    font-size: 14px;
-    color: #d0d5dd;
-    line-height: 1.6;
-}
+.empty-state p { margin: 0; font-size: 14px; color: #d0d5dd; line-height: 1.6; }
 </style>
 </head>
 <body>
 
-    <!-- 1. 初始的 MyEzLife 開場頁面遮罩 -->
     <div id="welcome-splash">
         <div class="logo-container">
             <div class="logo-text">MyEzLife</div>
         </div>
     </div>
 
-    <!-- 2. 30秒後彈出的選擇提示視窗 -->
     <div class="choice-modal-overlay" id="choiceModalOverlay">
         <div class="choice-modal-card" onclick="event.stopPropagation()">
             <h3>✨ 喜歡這些精選推薦嗎？</h3>
@@ -840,7 +747,6 @@ html, body {
         </div>
     </div>
 
-    <!-- 3. 雙模式新增彈窗（連結／影音 ＋ 純文字／貼圖隨筆） -->
     <div class="submit-modal-overlay" id="submitModalOverlay" onclick="closeSubmitModal()">
         <div class="submit-modal-card" onclick="event.stopPropagation()">
             <div class="submit-modal-header">
@@ -859,7 +765,6 @@ html, body {
                     <input id="contribTitle" type="text" maxlength="60" placeholder="例如：下雨天適合讀的一本書">
                 </div>
 
-                <!-- 連結模式欄位 -->
                 <div id="linkModeFields">
                     <div class="form-field">
                         <label for="contribUrl">分享連結（YouTube 或 HTTPS 網頁）*</label>
@@ -872,7 +777,6 @@ html, body {
                     </div>
                 </div>
 
-                <!-- 隨筆模式欄位 -->
                 <div id="noteModeFields" style="display:none;">
                     <div class="form-field">
                         <label>選一顆貼圖</label>
@@ -928,7 +832,6 @@ html, body {
         </div>
     </div>
 
-    <!-- 4. 全文閱讀彈窗（隨筆專用） -->
     <div class="reader-modal-overlay" id="readerModalOverlay" onclick="closeReaderModal()">
         <div class="reader-modal-card" onclick="event.stopPropagation()">
             <div class="reader-sticker" id="readerSticker">📖</div>
@@ -939,7 +842,6 @@ html, body {
         </div>
     </div>
 
-    <!-- 5. 主畫面框體 -->
     <div class="app-frame">
         <a class="top-brand-badge" href="https://portaly.cc/myezlife" onclick="goToPortal(); return false;" title="點擊前往主入口">
             <img src="https://myezlife.com/eric-logo.gif" alt="Logo" loading="eager">
@@ -949,6 +851,7 @@ html, body {
         <div class="nav-control-bar">
             <button type="button" class="nav-btn add-btn" onclick="openSubmitModal()" title="新增連結或隨筆">＋</button>
             <button type="button" class="nav-btn filter-btn" id="myFilterBtn" onclick="toggleMyFilter()" title="切換只看我的 / 全部">我的</button>
+            <button type="button" class="nav-btn owner-btn" id="ownerLockBtn" onclick="toggleOwnerMode()" title="站長撤回模式">🔐</button>
             <button type="button" class="nav-btn" onclick="scrollCard('up')" title="上一首 / 上一頁">▲</button>
             <button type="button" class="nav-btn" onclick="scrollCard('down')" title="下一首 / 下一頁">▼</button>
         </div>
@@ -961,6 +864,8 @@ const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOX4kSu5tM7H8A
 const SUBMIT_ENDPOINT = "https://script.google.com/macros/s/AKfycbz7VssVUWUThowS8eX5bu_acdIWuKjxhUi4FvfYvJ58-UX_vQ7xxTrZx3SwLoTIWmYi/exec";
 const CACHE_KEY = "myezlife_reels_cache_v1";
 const MY_ITEMS_KEY = "myezlife_user_items_v1";
+const OWNER_RETRACT_KEY = "550528";
+const OWNER_SESSION_KEY = "myezlife_owner_unlocked_v1";
 const DEFAULT_COVER_URL = "https://live.staticflickr.com/65535/55549203944_a7a9f89992_z.jpg";
 
 let onlyMineMode = false;
@@ -997,6 +902,98 @@ const FALLBACK_SONGS = [
         embedCode: buildEmbedCode("dQw4w9WgXcQ")
     }
 ];
+
+function isOwnerUnlocked() {
+    try {
+        return sessionStorage.getItem(OWNER_SESSION_KEY) === "1";
+    } catch (_) {
+        return false;
+    }
+}
+
+function syncOwnerButtonUI() {
+    const btn = document.getElementById("ownerLockBtn");
+    if (!btn) return;
+    const unlocked = isOwnerUnlocked();
+    btn.classList.toggle("unlocked", unlocked);
+    btn.textContent = unlocked ? "🔓" : "🔐";
+    btn.title = unlocked ? "站長撤回模式已解鎖（點擊上鎖）" : "輸入站長暗號解鎖撤回公開";
+}
+
+function toggleOwnerMode() {
+    if (isOwnerUnlocked()) {
+        sessionStorage.removeItem(OWNER_SESSION_KEY);
+        syncOwnerButtonUI();
+        refreshDisplay();
+        alert("已鎖定站長撤回模式。");
+        return;
+    }
+
+    const input = prompt("請輸入站長撤回暗號：");
+    if (input === null) return;
+    if (input.trim() !== OWNER_RETRACT_KEY) {
+        alert("暗號不正確。");
+        return;
+    }
+
+    sessionStorage.setItem(OWNER_SESSION_KEY, "1");
+    syncOwnerButtonUI();
+    refreshDisplay();
+    alert("已解鎖站長模式：公開卡片現在會顯示「撤回公開」。");
+}
+
+async function retractPublicItem(song) {
+    if (!isOwnerUnlocked()) {
+        alert("請先解鎖站長撤回模式。");
+        return;
+    }
+    if (!song) return;
+    if (!confirm(`確定要將「${song.title}」從公開撤回，並轉回這台裝置的私人草稿嗎？`)) return;
+
+    // 1. 本機保留為私人草稿，避免遺失文字或連結
+    const list = loadMyItems();
+    const targetKey = getSongDedupKey(song);
+    let foundInLocal = false;
+    const updatedList = list.map(item => {
+        if ((song.localId && item.localId === song.localId) || getSongDedupKey(item) === targetKey) {
+            foundInLocal = true;
+            return { ...item, visibility: "private", isMine: true };
+        }
+        return item;
+    });
+    if (!foundInLocal) {
+        updatedList.unshift({
+            ...song,
+            localId: song.localId || ("my_" + Date.now()),
+            visibility: "private",
+            isMine: true
+        });
+    }
+    localStorage.setItem(MY_ITEMS_KEY, JSON.stringify(updatedList.slice(0, 100)));
+
+    // 2. 通知 GAS 將試算表對應列改為 HIDDEN
+    if (SUBMIT_ENDPOINT) {
+        try {
+            await fetch(SUBMIT_ENDPOINT, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                    action: "retract",
+                    ownerKey: OWNER_RETRACT_KEY,
+                    title: song.title,
+                    productUrl: song.productUrl || "",
+                    localId: song.localId || ""
+                })
+            });
+        } catch (err) {
+            console.warn("撤回同步略過：", err);
+        }
+    }
+
+    refreshDisplay();
+    alert("已轉回私人草稿並送出撤回指令（試算表更新後將從全站退場）。");
+}
 
 function buildEmbedCode(videoId) {
     if (!videoId) return "";
@@ -1545,6 +1542,8 @@ function createCardElement(song, songIndex) {
     card.dataset.songIndex = String(songIndex);
 
     const badges = [];
+    const ownerUnlocked = isOwnerUnlocked();
+
     if (song.visibility === "private") {
         badges.push(`<span class="private-badge">🔒 只自己看</span>`);
     } else if (song.contributor) {
@@ -1552,6 +1551,9 @@ function createCardElement(song, songIndex) {
     }
     if (song.isMine && song.localId) {
         badges.push(`<button type="button" class="delete-local-btn" data-local-id="${escapeHtml(song.localId)}">移除</button>`);
+    }
+    if (ownerUnlocked && song.visibility !== "private") {
+        badges.push(`<button type="button" class="retract-public-btn" data-song-index="${songIndex}">撤回公開</button>`);
     }
 
     if (isNote) {
@@ -1623,6 +1625,15 @@ function bindContainerDelegation(container) {
     containerDelegationBound = true;
 
     container.addEventListener("click", function(event) {
+        const retractBtn = event.target.closest(".retract-public-btn");
+        if (retractBtn) {
+            event.stopPropagation();
+            const songIndex = Number(retractBtn.dataset.songIndex);
+            const songObj = Number.isInteger(songIndex) ? currentRenderedSongs[songIndex] : null;
+            retractPublicItem(songObj);
+            return;
+        }
+
         const deleteBtn = event.target.closest(".delete-local-btn");
         if (deleteBtn) {
             event.stopPropagation();
@@ -1790,6 +1801,7 @@ function playCustomSong(btnWrapper, cardEl, songObj) {
 
 document.addEventListener("DOMContentLoaded", function () {
     const splashTimer = setTimeout(hideSplash, 600);
+    syncOwnerButtonUI();
 
     ["contribTitle", "contribUrl", "contribCover", "contribNote"].forEach(id => {
         const el = document.getElementById(id);
