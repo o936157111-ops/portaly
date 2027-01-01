@@ -298,48 +298,6 @@ html, body {
     transform: scale(1.08);
 }
 
-.visibility-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 10px;
-}
-
-.visibility-option {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 10px 12px;
-    border: 1.5px solid #e4e7ec;
-    border-radius: 12px;
-    cursor: pointer;
-    background: #fafbfc;
-    transition: border-color 0.2s ease, background 0.2s ease;
-}
-
-.visibility-option:has(input:checked) {
-    border-color: #ff9500;
-    background: #fff8f1;
-}
-
-.visibility-option input {
-    margin-top: 3px;
-    accent-color: #ff3b30;
-}
-
-.visibility-title {
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #111;
-}
-
-.visibility-desc {
-    font-size: 11.5px;
-    color: #667085;
-    line-height: 1.4;
-    margin-top: 2px;
-}
-
 .check-status-box {
     font-size: 12.5px;
     line-height: 1.45;
@@ -611,26 +569,36 @@ html, body {
     border-radius: 12px;
 }
 
-.contributor-badge {
-    font-size: 12px;
-    color: #ffe8cc;
-    background: rgba(255, 149, 0, 0.28);
-    border: 1px solid rgba(255, 214, 153, 0.45);
-    padding: 3px 10px;
-    border-radius: 12px;
+/* 左下方標籤處的站長「＋」按鈕 */
+.inline-add-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(4px);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.15s ease, background 0.15s ease;
 }
 
-.private-badge {
-    font-size: 12px;
-    color: #d1fae5;
-    background: rgba(16, 185, 129, 0.32);
-    border: 1px solid rgba(167, 243, 208, 0.45);
-    padding: 3px 10px;
-    border-radius: 12px;
+.inline-add-btn:hover {
+    background: rgba(255, 149, 0, 0.85);
+    transform: scale(1.1);
 }
 
-.save-mine-btn,
-.delete-local-btn,
+.inline-add-btn.unlocked {
+    background: rgba(217, 119, 6, 0.92);
+    border-color: #fde68a;
+}
+
 .retract-public-btn {
     font-size: 11px;
     color: #fff;
@@ -638,12 +606,8 @@ html, body {
     padding: 3px 9px;
     border-radius: 12px;
     cursor: pointer;
+    background: rgba(217, 119, 6, 0.85);
 }
-
-.save-mine-btn { background: rgba(16, 185, 129, 0.82); }
-.save-mine-btn[data-saved="1"] { background: rgba(5, 150, 105, 0.45); border-color: rgba(167, 243, 208, 0.7); }
-.delete-local-btn { background: rgba(220, 38, 38, 0.72); }
-.retract-public-btn { background: rgba(217, 119, 6, 0.85); }
 
 .top-brand-badge {
     position: absolute;
@@ -669,7 +633,7 @@ html, body {
 .top-brand-badge img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255, 255, 255, 0.9); pointer-events: none; }
 .top-brand-badge span { color: #fff; font-size: 12px; font-weight: 500; text-shadow: 0 1px 2px rgba(0,0,0,0.5); pointer-events: none; }
 
-/* 右側控制條 */
+/* 右側控制條（僅保留上下滑動） */
 .nav-control-bar {
     position: absolute;
     right: 12px;
@@ -699,18 +663,6 @@ html, body {
     transition: all 0.2s ease;
     touch-action: manipulation;
 }
-
-.nav-btn.add-btn {
-    background: linear-gradient(135deg, #ff3b30, #ff9500);
-    border-color: rgba(255, 255, 255, 0.75);
-    font-size: 24px;
-    font-weight: 700;
-}
-
-.nav-btn.filter-btn { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; }
-.nav-btn.filter-btn.active { background: rgba(16, 185, 129, 0.88); border-color: rgba(209, 250, 229, 0.9); }
-.nav-btn.owner-btn { font-size: 15px; }
-.nav-btn.owner-btn.unlocked { background: rgba(217, 119, 6, 0.92); border-color: #fde68a; }
 
 .nav-btn:hover { background: rgba(255, 59, 48, 0.85); transform: scale(1.1); }
 
@@ -753,7 +705,7 @@ html, body {
     <div class="submit-modal-overlay" id="submitModalOverlay" onclick="closeSubmitModal()">
         <div class="submit-modal-card" onclick="event.stopPropagation()">
             <div class="submit-modal-header">
-                <h3>＋ 新增我的分享</h3>
+                <h3>＋ 新增公開內容</h3>
                 <button type="button" class="close-modal-btn" onclick="closeSubmitModal()" aria-label="關閉">×</button>
             </div>
 
@@ -801,35 +753,13 @@ html, body {
                     <textarea id="contribNote" rows="3" maxlength="300" placeholder="記錄為什麼想留下這個連結"></textarea>
                 </div>
 
-                <div class="form-field">
-                    <label for="contribAuthor">你的暱稱（選填）</label>
-                    <input id="contribAuthor" type="text" maxlength="20" placeholder="例如：台北散步者">
-                </div>
-
-                <div class="visibility-group">
-                    <label class="visibility-option">
-                        <input type="radio" name="contribVisibility" value="private" checked>
-                        <div>
-                            <div class="visibility-title">只留在這台裝置（私人書籤／隨筆）</div>
-                            <div class="visibility-desc">僅存於目前瀏覽器，不會上傳到試算表；清除紀錄或換裝置會消失。</div>
-                        </div>
-                    </label>
-                    <label class="visibility-option">
-                        <input type="radio" name="contribVisibility" value="public">
-                        <div>
-                            <div class="visibility-title">公開分享給站長與大家（共創）</div>
-                            <div class="visibility-desc">通過安全檢查後會同步寫入 Google 試算表，同時也保留在你這台裝置上。</div>
-                        </div>
-                    </label>
-                </div>
-
                 <div id="urlCheckStatus" class="check-status-box">
                     輸入連結後會即時檢查 HTTPS 格式、短網址與黑名單網域。
                 </div>
 
                 <div class="submit-actions">
                     <button type="button" class="choice-btn-secondary" onclick="closeSubmitModal()">取消</button>
-                    <button type="submit" id="submitContribBtn" class="submit-btn" disabled>儲存分享</button>
+                    <button type="submit" id="submitContribBtn" class="submit-btn" disabled>發布到試算表</button>
                 </div>
             </form>
         </div>
@@ -852,9 +782,6 @@ html, body {
         </a>
 
         <div class="nav-control-bar">
-            <button type="button" class="nav-btn add-btn" onclick="openSubmitModal()" title="新增連結或隨筆">＋</button>
-            <button type="button" class="nav-btn filter-btn" id="myFilterBtn" onclick="toggleMyFilter()" title="切換只看我的 / 全部">我的</button>
-            <button type="button" class="nav-btn owner-btn" id="ownerLockBtn" onclick="toggleOwnerMode()" title="站長撤回模式">🔐</button>
             <button type="button" class="nav-btn" onclick="scrollCard('up')" title="上一首 / 上一頁">▲</button>
             <button type="button" class="nav-btn" onclick="scrollCard('down')" title="下一首 / 下一頁">▼</button>
         </div>
@@ -866,11 +793,9 @@ html, body {
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOX4kSu5tM7H8A3UPVNr1lEF_7dZwkzqXQrSf7oAJuAqkdVYEDhJh_UjJbfQ0UuKtufPydYSeZJO89/pub?gid=0&single=true&output=csv";
 const SUBMIT_ENDPOINT = "https://script.google.com/macros/s/AKfycbz7VssVUWUThowS8eX5bu_acdIWuKjxhUi4FvfYvJ58-UX_vQ7xxTrZx3SwLoTIWmYi/exec";
 const CACHE_KEY = "myezlife_reels_cache_v1";
-const MY_ITEMS_KEY = "myezlife_user_items_v1";
 const OWNER_SESSION_KEY = "myezlife_owner_unlocked_v1";
 const DEFAULT_COVER_URL = "https://live.staticflickr.com/65535/55549203944_a7a9f89992_z.jpg";
 
-let onlyMineMode = false;
 let currentRenderedSongs = [];
 let submitMode = "link";
 let selectedSticker = "📖";
@@ -896,7 +821,6 @@ const FALLBACK_SONGS = [
         kind: "link",
         title: "生活・簡居・生活 精選推薦",
         views: "🎵 精選推薦",
-        contributor: "站長",
         isCustomCover: true,
         coverClass: "",
         coverUrl: DEFAULT_COVER_URL,
@@ -905,7 +829,7 @@ const FALLBACK_SONGS = [
     }
 ];
 
-function getOwnerRetractKey() {
+function getOwnerKey() {
     const parts = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Taipei",
         year: "numeric",
@@ -926,64 +850,30 @@ function isOwnerUnlocked() {
     }
 }
 
-function syncOwnerButtonUI() {
-    const btn = document.getElementById("ownerLockBtn");
-    if (!btn) return;
-    const unlocked = isOwnerUnlocked();
-    btn.classList.toggle("unlocked", unlocked);
-    btn.textContent = unlocked ? "🔓" : "🔐";
-    btn.title = unlocked ? "站長撤回模式已解鎖（點擊上鎖）" : "站長撤回模式";
+function ensureOwnerUnlocked() {
+    if (isOwnerUnlocked()) return true;
+    const input = prompt("請輸入站長動態密碼（8碼 YYYYMMDD）：");
+    if (input === null) return false;
+    if (input.trim() !== getOwnerKey()) {
+        alert("密碼不正確。");
+        return false;
+    }
+    try {
+        sessionStorage.setItem(OWNER_SESSION_KEY, "1");
+    } catch (_) {}
+    refreshDisplay();
+    return true;
 }
 
-function toggleOwnerMode() {
-    if (isOwnerUnlocked()) {
-        sessionStorage.removeItem(OWNER_SESSION_KEY);
-        syncOwnerButtonUI();
-        refreshDisplay();
-        alert("已鎖定站長撤回模式。");
-        return;
-    }
-
-    const input = prompt("請輸入站長撤回暗號：");
-    if (input === null) return;
-    if (input.trim() !== getOwnerRetractKey()) {
-        alert("暗號不正確。");
-        return;
-    }
-
-    sessionStorage.setItem(OWNER_SESSION_KEY, "1");
-    syncOwnerButtonUI();
-    refreshDisplay();
-    alert("已解鎖站長模式：公開卡片現在會顯示「撤回公開」。");
+function requestOpenSubmitModal() {
+    if (!ensureOwnerUnlocked()) return;
+    openSubmitModal();
 }
 
 async function retractPublicItem(song) {
-    if (!isOwnerUnlocked()) {
-        alert("請先解鎖站長撤回模式。");
-        return;
-    }
+    if (!ensureOwnerUnlocked()) return;
     if (!song) return;
-    if (!confirm(`確定要將「${song.title || "這則隨筆"}」從公開撤回，並轉回這台裝置的私人草稿嗎？`)) return;
-
-    const list = loadMyItems();
-    const targetKey = getSongDedupKey(song);
-    let foundInLocal = false;
-    const updatedList = list.map(item => {
-        if ((song.localId && item.localId === song.localId) || getSongDedupKey(item) === targetKey) {
-            foundInLocal = true;
-            return { ...item, visibility: "private", isMine: true };
-        }
-        return item;
-    });
-    if (!foundInLocal) {
-        updatedList.unshift({
-            ...song,
-            localId: song.localId || ("my_" + Date.now()),
-            visibility: "private",
-            isMine: true
-        });
-    }
-    localStorage.setItem(MY_ITEMS_KEY, JSON.stringify(updatedList.slice(0, 100)));
+    if (!confirm(`確定要將「${song.title || "這則隨筆"}」從公開撤回嗎？`)) return;
 
     if (SUBMIT_ENDPOINT) {
         try {
@@ -993,10 +883,9 @@ async function retractPublicItem(song) {
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
                 body: JSON.stringify({
                     action: "retract",
-                    ownerKey: getOwnerRetractKey(),
+                    ownerKey: getOwnerKey(),
                     title: song.title || "",
-                    productUrl: song.productUrl || "",
-                    localId: song.localId || ""
+                    productUrl: song.productUrl || ""
                 })
             });
         } catch (err) {
@@ -1004,8 +893,7 @@ async function retractPublicItem(song) {
         }
     }
 
-    refreshDisplay();
-    alert("已轉回私人草稿並送出撤回指令（試算表更新後將從全站退場）。");
+    alert("已送出撤回指令（試算表更新後將從全站退場）。");
 }
 
 function buildEmbedCode(videoId) {
@@ -1091,19 +979,16 @@ function updateContributionCheckUI() {
     const coverInput = document.getElementById("contribCover");
     const statusBox = document.getElementById("urlCheckStatus");
     const submitBtn = document.getElementById("submitContribBtn");
-    const visibility = document.querySelector('input[name="contribVisibility"]:checked')?.value || "private";
 
     if (submitMode === "note") {
         if (!note) {
             statusBox.className = "check-status-box";
-            statusBox.textContent = "寫下幾句隨筆內容並選一顆貼圖，即可儲存或公開分享。";
+            statusBox.textContent = "寫下幾句隨筆內容並選一顆貼圖，即可發布到試算表。";
             submitBtn.disabled = true;
             return false;
         }
         statusBox.className = "check-status-box ok";
-        statusBox.textContent = visibility === "public"
-            ? "✓ 隨筆已就緒！送出後將同步寫入 Google 試算表並保留在本機。"
-            : "✓ 隨筆已就緒！只會儲存在你這台裝置的私人清單。";
+        statusBox.textContent = "✓ 隨筆已就緒！送出後將同步寫入 Google 試算表。";
         submitBtn.disabled = false;
         return true;
     }
@@ -1136,9 +1021,7 @@ function updateContributionCheckUI() {
     }
 
     statusBox.className = "check-status-box ok";
-    statusBox.textContent = visibility === "public"
-        ? "✓ 通過安全檢查！送出後將寫入 Google 試算表並保留在本機。"
-        : "✓ 格式正確！只會儲存在你這台裝置的私人清單。";
+    statusBox.textContent = "✓ 通過安全檢查！送出後將寫入 Google 試算表。";
     submitBtn.disabled = !title;
     return Boolean(title);
 }
@@ -1160,10 +1043,7 @@ function openReaderModal(song) {
     titleEl.textContent = hasRealTitle ? song.title : "";
     titleEl.style.display = hasRealTitle ? "block" : "none";
     document.getElementById("readerBody").textContent = song.content || song.views || "";
-    const metaParts = [];
-    if (song.contributor) metaParts.push(`由 ${song.contributor} 分享`);
-    if (song.visibility === "private") metaParts.push("🔒 只留在這台裝置");
-    document.getElementById("readerMeta").textContent = metaParts.join(" ・ ") || "生活・簡居・生活 隨筆";
+    document.getElementById("readerMeta").textContent = "生活・簡居・生活 隨筆";
     document.getElementById("readerModalOverlay").style.display = "flex";
 }
 
@@ -1171,103 +1051,9 @@ function closeReaderModal() {
     document.getElementById("readerModalOverlay").style.display = "none";
 }
 
-function loadMyItems() {
-    try {
-        const raw = localStorage.getItem(MY_ITEMS_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-    } catch (_) {
-        return [];
-    }
-}
-
-function saveMyItem(item) {
-    const list = loadMyItems();
-    list.unshift(item);
-    localStorage.setItem(MY_ITEMS_KEY, JSON.stringify(list.slice(0, 100)));
-}
-
-function isSongSavedToMine(song) {
-    if (!song) return false;
-    if (song.isMine) return true;
-    const targetKey = getSongDedupKey(song);
-    if (!targetKey) return false;
-    return loadMyItems().some(item => getSongDedupKey(item) === targetKey);
-}
-
-function saveSongToMine(song) {
-    if (!song) return;
-    const list = loadMyItems();
-    const targetKey = getSongDedupKey(song);
-    const exists = list.some(item => getSongDedupKey(item) === targetKey);
-    if (exists) {
-        alert("這筆內容已經在你的「我的」清單裡了。");
-        return;
-    }
-
-    const copiedItem = {
-        ...song,
-        localId: "my_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        isMine: true,
-        savedFromPublicAt: new Date().toISOString()
-    };
-
-    list.unshift(copiedItem);
-    localStorage.setItem(MY_ITEMS_KEY, JSON.stringify(list.slice(0, 100)));
-    refreshDisplay();
-    alert("已存到這台裝置的「我的」清單。");
-}
-
-function deleteMyItem(localId) {
-    if (!localId) return;
-    if (!confirm("確定要從這台裝置移除這筆內容嗎？")) return;
-    const next = loadMyItems().filter(item => item.localId !== localId);
-    localStorage.setItem(MY_ITEMS_KEY, JSON.stringify(next));
-    refreshDisplay();
-}
-
-function toggleMyFilter() {
-    onlyMineMode = !onlyMineMode;
-    const btn = document.getElementById("myFilterBtn");
-    if (btn) {
-        btn.classList.toggle("active", onlyMineMode);
-        btn.textContent = onlyMineMode ? "全部" : "我的";
-        btn.title = onlyMineMode ? "切回全部內容" : "只看我新增的內容";
-    }
-    refreshDisplay();
-}
-
-function getSongDedupKey(song) {
-    if (!song) return "";
-    if (song.kind === "note") {
-        return `note|${(song.title || "").trim()}|${(song.content || song.views || "").trim()}`.toLowerCase();
-    }
-    return (song.productUrl || song.embedCode || song.title || "").trim().toLowerCase();
-}
-
-function getDisplaySongs(baseSongs) {
-    const myItems = loadMyItems().filter(item => {
-        if (!item) return false;
-        if (item.kind === "note") {
-            return Boolean((item.content || item.views || item.title || "").trim());
-        }
-        return Boolean((item.productUrl || item.embedCode || item.title || "").trim());
-    });
-    if (onlyMineMode) {
-        return myItems;
-    }
-    const seen = new Set();
-    return [...myItems, ...baseSongs].filter(song => {
-        const key = getSongDedupKey(song);
-        if (!key || seen.has(key)) return false;
-        seen.add(key);
-        return true;
-    });
-}
-
 function refreshDisplay() {
     const baseSongs = loadCachedBaseSongs() || FALLBACK_SONGS;
-    initReels(getDisplaySongs(baseSongs));
+    initReels(baseSongs);
 }
 
 async function handleContributionSubmit(event) {
@@ -1275,23 +1061,19 @@ async function handleContributionSubmit(event) {
     if (!updateContributionCheckUI()) return;
 
     const rawTitle = document.getElementById("contribTitle").value.trim();
-    const author = document.getElementById("contribAuthor").value.trim() || "我";
     const note = document.getElementById("contribNote").value.trim();
-    const visibility = document.querySelector('input[name="contribVisibility"]:checked')?.value || "private";
 
     let newSong;
 
     if (submitMode === "note") {
         newSong = {
-            localId: "my_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
             kind: "note",
             sticker: selectedSticker,
             title: rawTitle,
             content: note,
             views: `${selectedSticker} 隨筆小記`,
-            contributor: author,
-            visibility,
-            isMine: true,
+            visibility: "public",
+            ownerKey: getOwnerKey(),
             isCustomCover: false,
             coverClass: "",
             coverUrl: "",
@@ -1305,15 +1087,13 @@ async function handleContributionSubmit(event) {
         const videoId = extractYouTubeId(urlCheck.normalized);
 
         newSong = {
-            localId: "my_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
             kind: "link",
             sticker: "",
             title: rawTitle,
             content: "",
-            views: note ? `💬 ${note}` : (visibility === "public" ? "✨ 公開分享" : "🔖 我的收藏"),
-            contributor: author,
-            visibility,
-            isMine: true,
+            views: note ? `💬 ${note}` : "✨ 精選推薦",
+            visibility: "public",
+            ownerKey: getOwnerKey(),
             isCustomCover: true,
             coverClass: "",
             coverUrl: coverCheck.normalized || DEFAULT_COVER_URL,
@@ -1323,9 +1103,7 @@ async function handleContributionSubmit(event) {
         };
     }
 
-    saveMyItem(newSong);
-
-    if (visibility === "public" && SUBMIT_ENDPOINT) {
+    if (SUBMIT_ENDPOINT) {
         try {
             await fetch(SUBMIT_ENDPOINT, {
                 method: "POST",
@@ -1334,20 +1112,16 @@ async function handleContributionSubmit(event) {
                 body: JSON.stringify(newSong)
             });
         } catch (err) {
-            console.warn("寫入試算表失敗，已先保留在本機：", err);
+            console.warn("寫入試算表失敗：", err);
+            alert("寫入試算表時發生錯誤，請稍後再試。");
+            return;
         }
     }
 
     document.getElementById("contributionForm").reset();
     switchSubmitMode("link");
     closeSubmitModal();
-    refreshDisplay();
-
-    if (visibility === "public") {
-        alert("已保留在你的裝置，並同步送出至 Google 試算表！");
-    } else {
-        alert("已存入這台裝置的私人清單！");
-    }
+    alert("已送出至 Google 試算表！試算表 CSV 更新後，電腦與手機將同步顯示。");
 }
 
 setTimeout(function() {
@@ -1469,7 +1243,6 @@ function rowsToSongs(rows) {
     const coverCol = findColumn(headers, ["封面樣式", "封面圖片網址", "coverclass", "coverurl", "封面"]);
     const videoCol = findColumn(headers, ["youtube網址", "youtube連結", "影片網址", "影片連結", "video", "videoid", "youtubeid", "embedcode", "連結", "網址"]);
     const productCol = findColumn(headers, ["產品網址", "產品連結", "外部連結", "producturl", "link", "url"]);
-    const authorCol = findColumn(headers, ["推薦人", "暱稱", "contributor", "author"]);
     const statusCol = findColumn(headers, ["審核狀態", "狀態", "status"]);
 
     const dataRows = (titleCol >= 0 && (videoCol >= 0 || productCol >= 0)) ? rows.slice(1) : rows;
@@ -1497,7 +1270,6 @@ function rowsToSongs(rows) {
                 title,
                 content: rawViews,
                 views: `${sticker} 隨筆小記`,
-                contributor: authorCol >= 0 && row[authorCol] ? String(row[authorCol]).trim() : "",
                 isCustomCover: false,
                 coverClass: "",
                 coverUrl: "",
@@ -1524,7 +1296,6 @@ function rowsToSongs(rows) {
             title,
             content: "",
             views: rawViews || "🎵 精彩推薦",
-            contributor: authorCol >= 0 && row[authorCol] ? String(row[authorCol]).trim() : "",
             isCustomCover: true,
             coverClass,
             coverUrl,
@@ -1596,22 +1367,14 @@ function createCardElement(song, songIndex) {
     const badges = [];
     const ownerUnlocked = isOwnerUnlocked();
 
-    if (song.visibility === "private") {
-        badges.push(`<span class="private-badge">🔒 只自己看</span>`);
-    } else if (song.contributor) {
-        badges.push(`<span class="contributor-badge">由 ${escapeHtml(song.contributor)} 推薦</span>`);
-    }
-    if (!song.isMine) {
-        const saved = isSongSavedToMine(song);
+    badges.push(
+        `<button type="button" class="inline-add-btn${ownerUnlocked ? ' unlocked' : ''}" data-action="owner-add" title="站長新增公開內容">＋</button>`
+    );
+
+    if (ownerUnlocked) {
         badges.push(
-            `<button type="button" class="save-mine-btn" data-song-index="${songIndex}" ${saved ? 'data-saved="1"' : ''}>${saved ? "已收藏" : "存到我的"}</button>`
+            `<button type="button" class="retract-public-btn" data-song-index="${songIndex}">撤回公開</button>`
         );
-    }
-    if (song.isMine && song.localId) {
-        badges.push(`<button type="button" class="delete-local-btn" data-local-id="${escapeHtml(song.localId)}">移除</button>`);
-    }
-    if (ownerUnlocked && song.visibility !== "private") {
-        badges.push(`<button type="button" class="retract-public-btn" data-song-index="${songIndex}">撤回公開</button>`);
     }
 
     if (isNote) {
@@ -1683,12 +1446,10 @@ function bindContainerDelegation(container) {
     containerDelegationBound = true;
 
     container.addEventListener("click", function(event) {
-        const saveMineBtn = event.target.closest(".save-mine-btn");
-        if (saveMineBtn) {
+        const ownerAddBtn = event.target.closest('[data-action="owner-add"]');
+        if (ownerAddBtn) {
             event.stopPropagation();
-            const songIndex = Number(saveMineBtn.dataset.songIndex);
-            const songObj = Number.isInteger(songIndex) ? currentRenderedSongs[songIndex] : null;
-            saveSongToMine(songObj);
+            requestOpenSubmitModal();
             return;
         }
 
@@ -1698,13 +1459,6 @@ function bindContainerDelegation(container) {
             const songIndex = Number(retractBtn.dataset.songIndex);
             const songObj = Number.isInteger(songIndex) ? currentRenderedSongs[songIndex] : null;
             retractPublicItem(songObj);
-            return;
-        }
-
-        const deleteBtn = event.target.closest(".delete-local-btn");
-        if (deleteBtn) {
-            event.stopPropagation();
-            deleteMyItem(deleteBtn.dataset.localId);
             return;
         }
 
@@ -1748,18 +1502,16 @@ function initReels(songDatabase) {
         currentRenderedSongs = [];
         container.innerHTML = `
             <div class="empty-state">
-                <h3>這裡還沒有你的內容</h3>
-                <p>點右側「＋」新增一筆連結或隨筆，<br>可以選擇只留在這台裝置，或公開分享給大家。</p>
-                <button type="button" class="choice-btn-primary" onclick="openSubmitModal()">＋ 新增第一筆</button>
+                <h3>目前沒有公開內容</h3>
+                <p>點擊下方按鈕輸入站長動態密碼，<br>即可新增第一筆內容到 Google 試算表。</p>
+                <button type="button" class="choice-btn-primary" onclick="requestOpenSubmitModal()">＋ 新增內容</button>
             </div>
         `;
         hideSplash();
         return;
     }
 
-    const shuffledSongs = onlyMineMode
-        ? [...songDatabase]
-        : [...songDatabase].sort(() => 0.5 - Math.random());
+    const shuffledSongs = [...songDatabase].sort(() => 0.5 - Math.random());
     const totalOriginal = shuffledSongs.length;
 
     const firstLink = shuffledSongs.find(s => s.kind !== "note");
@@ -1768,7 +1520,7 @@ function initReels(songDatabase) {
     }
 
     const fragment = document.createDocumentFragment();
-    const infiniteSongs = (onlyMineMode || totalOriginal <= 1)
+    const infiniteSongs = totalOriginal <= 1
         ? shuffledSongs
         : [...shuffledSongs, ...shuffledSongs, ...shuffledSongs];
 
@@ -1780,7 +1532,7 @@ function initReels(songDatabase) {
     container.appendChild(fragment);
 
     const cards = container.querySelectorAll('.reel-card');
-    if (cards.length > 0 && !onlyMineMode && totalOriginal > 1) {
+    if (cards.length > 0 && totalOriginal > 1) {
         const randomOffset = Math.floor(Math.random() * totalOriginal);
         const targetIndex = totalOriginal + randomOffset;
         container.scrollTop = cards[targetIndex].offsetTop;
@@ -1793,7 +1545,7 @@ function initReels(songDatabase) {
     }
 
     let scrollTimeout;
-    if (!onlyMineMode && totalOriginal > 1) {
+    if (totalOriginal > 1) {
         activeScrollHandler = () => {
             clearTimeout(scrollTimeout);
             scrollTimeout = setTimeout(() => {
@@ -1868,14 +1620,10 @@ function playCustomSong(btnWrapper, cardEl, songObj) {
 
 document.addEventListener("DOMContentLoaded", function () {
     const splashTimer = setTimeout(hideSplash, 600);
-    syncOwnerButtonUI();
 
     ["contribTitle", "contribUrl", "contribCover", "contribNote"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener("input", updateContributionCheckUI);
-    });
-    document.querySelectorAll('input[name="contribVisibility"]').forEach(radio => {
-        radio.addEventListener("change", updateContributionCheckUI);
     });
     document.querySelectorAll("#stickerPicker .sticker-btn").forEach(btn => {
         btn.addEventListener("click", function() {
@@ -1887,7 +1635,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const cachedSongs = loadCachedBaseSongs();
     const initialBaseSongs = cachedSongs || FALLBACK_SONGS;
-    initReels(getDisplaySongs(initialBaseSongs));
+    initReels(initialBaseSongs);
     clearTimeout(splashTimer);
 
     fetchRemoteCSV()
@@ -1897,8 +1645,8 @@ document.addEventListener("DOMContentLoaded", function () {
             const nextSerialized = JSON.stringify(freshSongs);
             localStorage.setItem(CACHE_KEY, nextSerialized);
 
-            if (prevSerialized !== nextSerialized && !onlyMineMode) {
-                initReels(getDisplaySongs(freshSongs));
+            if (prevSerialized !== nextSerialized) {
+                initReels(freshSongs);
             }
         })
         .catch(err => {
