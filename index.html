@@ -629,6 +629,7 @@ html, body {
     border-radius: 12px;
 }
 
+.save-mine-btn,
 .delete-local-btn,
 .retract-public-btn {
     font-size: 11px;
@@ -639,6 +640,7 @@ html, body {
     cursor: pointer;
 }
 
+.save-mine-btn { background: rgba(16, 185, 129, 0.82); }
 .delete-local-btn { background: rgba(220, 38, 38, 0.72); }
 .retract-public-btn { background: rgba(217, 119, 6, 0.85); }
 
@@ -1184,6 +1186,29 @@ function saveMyItem(item) {
     localStorage.setItem(MY_ITEMS_KEY, JSON.stringify(list.slice(0, 100)));
 }
 
+function saveSongToMine(song) {
+    if (!song) return;
+    const list = loadMyItems();
+    const targetKey = getSongDedupKey(song);
+    const exists = list.some(item => getSongDedupKey(item) === targetKey);
+    if (exists) {
+        alert("這筆內容已經在你的「我的」清單裡了。");
+        return;
+    }
+
+    const copiedItem = {
+        ...song,
+        localId: "my_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        isMine: true,
+        savedFromPublicAt: new Date().toISOString()
+    };
+
+    list.unshift(copiedItem);
+    localStorage.setItem(MY_ITEMS_KEY, JSON.stringify(list.slice(0, 100)));
+    refreshDisplay();
+    alert("已存到這台裝置的「我的」清單。");
+}
+
 function deleteMyItem(localId) {
     if (!localId) return;
     if (!confirm("確定要從這台裝置移除這筆內容嗎？")) return;
@@ -1563,6 +1588,9 @@ function createCardElement(song, songIndex) {
     } else if (song.contributor) {
         badges.push(`<span class="contributor-badge">由 ${escapeHtml(song.contributor)} 推薦</span>`);
     }
+    if (!song.isMine) {
+        badges.push(`<button type="button" class="save-mine-btn" data-song-index="${songIndex}">存到我的</button>`);
+    }
     if (song.isMine && song.localId) {
         badges.push(`<button type="button" class="delete-local-btn" data-local-id="${escapeHtml(song.localId)}">移除</button>`);
     }
@@ -1639,6 +1667,15 @@ function bindContainerDelegation(container) {
     containerDelegationBound = true;
 
     container.addEventListener("click", function(event) {
+        const saveMineBtn = event.target.closest(".save-mine-btn");
+        if (saveMineBtn) {
+            event.stopPropagation();
+            const songIndex = Number(saveMineBtn.dataset.songIndex);
+            const songObj = Number.isInteger(songIndex) ? currentRenderedSongs[songIndex] : null;
+            saveSongToMine(songObj);
+            return;
+        }
+
         const retractBtn = event.target.closest(".retract-public-btn");
         if (retractBtn) {
             event.stopPropagation();
