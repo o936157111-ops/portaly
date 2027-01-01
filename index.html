@@ -36,7 +36,7 @@ html, body {
     left: 0;
 }
 
-/* 1. 初始的 MyEzLife 開場頁面遮罩（縮短停留時間，避免久等） */
+/* 1. 初始的 MyEzLife 開場頁面遮罩 */
 #welcome-splash {
     position: fixed;
     top: 0;
@@ -164,7 +164,189 @@ html, body {
     background: #e2e6ea;
 }
 
-/* 電腦版或大螢幕時：置中顯示手機精緻比例框體（帶有圓角與質感陰影） */
+/* 雙軌新增投稿彈窗 */
+.submit-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(6px);
+    z-index: 1000001;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+}
+
+.submit-modal-card {
+    background: #ffffff;
+    color: #111;
+    width: 100%;
+    max-width: 390px;
+    border-radius: 22px;
+    padding: 22px 20px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: scaleUp 0.2s ease;
+    max-height: 92dvh;
+    overflow-y: auto;
+}
+
+.submit-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.submit-modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.close-modal-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: #f1f3f5;
+    color: #333;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    text-align: left;
+    margin-bottom: 10px;
+}
+
+.form-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+}
+
+.form-field input,
+.form-field textarea {
+    width: 100%;
+    border: 1.5px solid #dde2e7;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #111;
+    background: #fafbfc;
+    transition: border-color 0.2s ease;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+    outline: none;
+    border-color: #ff3b30;
+    background: #fff;
+}
+
+.form-field input.is-invalid {
+    border-color: #d92d20;
+    background: #fff5f5;
+}
+
+.form-field input.is-valid {
+    border-color: #12b76a;
+}
+
+/* 公開 / 私人單選區塊 */
+.visibility-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.visibility-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1.5px solid #e4e7ec;
+    border-radius: 12px;
+    cursor: pointer;
+    background: #fafbfc;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.visibility-option:has(input:checked) {
+    border-color: #ff9500;
+    background: #fff8f1;
+}
+
+.visibility-option input {
+    margin-top: 3px;
+    accent-color: #ff3b30;
+}
+
+.visibility-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #111;
+}
+
+.visibility-desc {
+    font-size: 11.5px;
+    color: #667085;
+    line-height: 1.4;
+    margin-top: 2px;
+}
+
+.check-status-box {
+    font-size: 12.5px;
+    line-height: 1.45;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #f4f6f8;
+    color: #444;
+    margin-bottom: 10px;
+}
+
+.check-status-box.ok {
+    background: #ecfdf3;
+    color: #067647;
+    border: 1px solid #abefc6;
+}
+
+.check-status-box.warn {
+    background: #fef3f2;
+    color: #b42318;
+    border: 1px solid #fecdca;
+}
+
+.submit-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.submit-btn {
+    flex: 1;
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #ff3b30, #ff9500);
+    cursor: pointer;
+}
+
+.submit-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* 電腦版或大螢幕時：置中顯示手機精緻比例框體 */
 @media (min-width: 768px) {
     body {
         display: flex;
@@ -230,7 +412,6 @@ html, body {
     overflow: hidden;
 }
 
-/* 播放內容容器 */
 .video-wrapper {
     position: absolute;
     top: 0;
@@ -256,7 +437,6 @@ html, body {
     object-fit: cover;
 }
 
-/* 封面圖層：呈現物品全貌（contain 完整顯示不裁切） */
 .custom-cover-layer {
     position: absolute;
     top: 0;
@@ -277,7 +457,6 @@ html, body {
     pointer-events: none;
 }
 
-/* 精緻紅色播放按鈕 */
 .cover-play-btn {
     width: 52px;
     height: 52px;
@@ -312,7 +491,7 @@ html, body {
     left: 0;
     right: 0;
     padding: 40px 16px calc(25px + env(safe-area-inset-bottom)) 16px;
-    background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.22) 60%, transparent 100%);
+    background: linear-gradient(to top, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.28) 60%, transparent 100%);
     z-index: 10;
     display: flex;
     justify-content: space-between;
@@ -341,6 +520,13 @@ html, body {
     text-shadow: 0 1px 3px rgba(0,0,0,0.8);
 }
 
+.song-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
 .song-views {
     font-size: 12px;
     color: #fff;
@@ -351,7 +537,34 @@ html, body {
     border-radius: 12px;
 }
 
-/* 左上角圓形精緻 Logo 標誌（使用原生 <a> 確保手機觸控穩定） */
+.contributor-badge {
+    font-size: 12px;
+    color: #ffe8cc;
+    background: rgba(255, 149, 0, 0.28);
+    border: 1px solid rgba(255, 214, 153, 0.45);
+    padding: 3px 10px;
+    border-radius: 12px;
+}
+
+.private-badge {
+    font-size: 12px;
+    color: #d1fae5;
+    background: rgba(16, 185, 129, 0.32);
+    border: 1px solid rgba(167, 243, 208, 0.45);
+    padding: 3px 10px;
+    border-radius: 12px;
+}
+
+.delete-local-btn {
+    font-size: 11px;
+    color: #fff;
+    background: rgba(220, 38, 38, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 3px 9px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
 .top-brand-badge {
     position: absolute;
     top: calc(16px + env(safe-area-inset-top));
@@ -377,11 +590,6 @@ html, body {
     background: rgba(0, 0, 0, 0.75);
 }
 
-.top-brand-badge:active {
-    transform: scale(0.96);
-    background: rgba(255, 59, 48, 0.85);
-}
-
 .top-brand-badge img {
     width: 32px;
     height: 32px;
@@ -399,7 +607,7 @@ html, body {
     pointer-events: none;
 }
 
-/* 右側專屬上下切換控制條 */
+/* 右側控制條 */
 .nav-control-bar {
     position: absolute;
     right: 12px;
@@ -420,7 +628,7 @@ html, body {
     border: 1.5px solid rgba(255, 255, 255, 0.4);
     border-radius: 50%;
     color: #fff;
-    font-size: 18px;
+    font-size: 16px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -430,9 +638,48 @@ html, body {
     touch-action: manipulation;
 }
 
+.nav-btn.add-btn {
+    background: linear-gradient(135deg, #ff3b30, #ff9500);
+    border-color: rgba(255, 255, 255, 0.75);
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.nav-btn.filter-btn {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn.filter-btn.active {
+    background: rgba(16, 185, 129, 0.88);
+    border-color: rgba(209, 250, 229, 0.9);
+}
+
 .nav-btn:hover {
-    background: rgba(255, 59, 48, 0.8);
+    background: rgba(255, 59, 48, 0.85);
     transform: scale(1.1);
+}
+
+.empty-state {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 32px;
+    background: #111;
+    color: #fff;
+    gap: 12px;
+}
+
+.empty-state p {
+    margin: 0;
+    font-size: 14px;
+    color: #d0d5dd;
+    line-height: 1.6;
 }
 </style>
 </head>
@@ -457,7 +704,70 @@ html, body {
         </div>
     </div>
 
-    <!-- 3. 主畫面框體 -->
+    <!-- 3. 雙軌新增連結彈窗 -->
+    <div class="submit-modal-overlay" id="submitModalOverlay" onclick="closeSubmitModal()">
+        <div class="submit-modal-card" onclick="event.stopPropagation()">
+            <div class="submit-modal-header">
+                <h3>＋ 新增我的連結</h3>
+                <button type="button" class="close-modal-btn" onclick="closeSubmitModal()" aria-label="關閉">×</button>
+            </div>
+
+            <form id="contributionForm" onsubmit="handleContributionSubmit(event)">
+                <div class="form-field">
+                    <label for="contribTitle">內容標題 *</label>
+                    <input id="contribTitle" type="text" maxlength="60" required placeholder="例如：下雨天適合讀的一本書">
+                </div>
+
+                <div class="form-field">
+                    <label for="contribUrl">分享連結（YouTube 或 HTTPS 網頁）*</label>
+                    <input id="contribUrl" type="url" required placeholder="https://www.youtube.com/watch?v=... 或文章網址">
+                </div>
+
+                <div class="form-field">
+                    <label for="contribCover">封面圖片網址（選填，HTTPS）</label>
+                    <input id="contribCover" type="url" placeholder="https://live.staticflickr.com/...">
+                </div>
+
+                <div class="form-field">
+                    <label for="contribAuthor">你的暱稱（選填）</label>
+                    <input id="contribAuthor" type="text" maxlength="20" placeholder="例如：台北散步者">
+                </div>
+
+                <div class="form-field">
+                    <label for="contribNote">一句推薦語或備註（選填）</label>
+                    <textarea id="contribNote" rows="2" maxlength="80" placeholder="記錄為什麼想留下這個連結"></textarea>
+                </div>
+
+                <div class="visibility-group">
+                    <label class="visibility-option">
+                        <input type="radio" name="contribVisibility" value="private" checked>
+                        <div>
+                            <div class="visibility-title">只留在這台裝置（私人書籤）</div>
+                            <div class="visibility-desc">僅存於目前瀏覽器，不會上傳到試算表；清除紀錄或換裝置會消失。</div>
+                        </div>
+                    </label>
+                    <label class="visibility-option">
+                        <input type="radio" name="contribVisibility" value="public">
+                        <div>
+                            <div class="visibility-title">公開分享給站長與大家（共創）</div>
+                            <div class="visibility-desc">通過安全檢查後會同步寫入 Google 試算表，同時也保留在你這台裝置上。</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div id="urlCheckStatus" class="check-status-box">
+                    輸入連結後會即時檢查 HTTPS 格式、短網址與黑名單網域。
+                </div>
+
+                <div class="submit-actions">
+                    <button type="button" class="choice-btn-secondary" onclick="closeSubmitModal()">取消</button>
+                    <button type="submit" id="submitContribBtn" class="submit-btn" disabled>儲存連結</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. 主畫面框體 -->
     <div class="app-frame">
         <!-- 左上角 Logo 標誌 -->
         <a class="top-brand-badge" href="https://portaly.cc/myezlife" onclick="goToPortal(); return false;" title="點擊前往主入口">
@@ -465,10 +775,12 @@ html, body {
             <span>活出自己隨心所欲的生活➔</span>
         </a>
 
-        <!-- 右側專屬上下切換按鈕控制條 -->
+        <!-- 右側專屬上下切換按鈕與共創控制條 -->
         <div class="nav-control-bar">
-            <button class="nav-btn" onclick="scrollCard('up')" title="上一首 / 上一頁">▲</button>
-            <button class="nav-btn" onclick="scrollCard('down')" title="下一首 / 下一頁">▼</button>
+            <button type="button" class="nav-btn add-btn" onclick="openSubmitModal()" title="新增連結（可選私人或公開）">＋</button>
+            <button type="button" class="nav-btn filter-btn" id="myFilterBtn" onclick="toggleMyFilter()" title="切換只看我的 / 全部">我的</button>
+            <button type="button" class="nav-btn" onclick="scrollCard('up')" title="上一首 / 上一頁">▲</button>
+            <button type="button" class="nav-btn" onclick="scrollCard('down')" title="下一首 / 下一頁">▼</button>
         </div>
 
         <!-- 影音捲動容器 -->
@@ -477,14 +789,35 @@ html, body {
 
     <script>
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOX4kSu5tM7H8A3UPVNr1lEF_7dZwkzqXQrSf7oAJuAqkdVYEDhJh_UjJbfQ0UuKtufPydYSeZJO89/pub?gid=0&single=true&output=csv";
+const SUBMIT_ENDPOINT = "https://script.google.com/macros/s/AKfycbz7VssVUWUThowS8eX5bu_acdIWuKjxhUi4FvfYvJ58-UX_vQ7xxTrZx3SwLoTIWmYi/exec";
 const CACHE_KEY = "myezlife_reels_cache_v1";
+const MY_ITEMS_KEY = "myezlife_user_items_v1";
 const DEFAULT_COVER_URL = "https://live.staticflickr.com/65535/55549203944_a7a9f89992_z.jpg";
 
-// 內建備援精選清單：首次開啟且無快取時，立刻讓播放器出現，不用乾等 CSV
+let onlyMineMode = false;
+let currentRenderedSongs = [];
+
+const SHORTENER_HOSTS = new Set([
+    "bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "buff.ly",
+    "cutt.ly", "rb.gy", "reurl.cc", "lihi1.cc", "lihi2.cc", "pse.is", "s.id"
+]);
+
+const BLOCKED_DOMAINS = [
+    "pornhub.com", "xvideos.com", "xnxx.com", "xhamster.com", "redtube.com",
+    "youporn.com", "spankbang.com", "missav.com", "jable.tv", "hanime.tv",
+    "onlyfans.com", "fansly.com", "rule34.xxx", "nhentai.net", "e-hentai.org",
+    "91porn.com", "sex.com", "xxx.com"
+];
+
+const BLOCKED_PATH_PATTERNS = [
+    /\/(nsfw|xxx|porn|hentai|adult|erotica|camgirl|livecam|escort|betting|casino|slot)\b/i
+];
+
 const FALLBACK_SONGS = [
     {
         title: "生活・簡居・生活 精選推薦",
         views: "🎵 精選推薦",
+        contributor: "站長",
         isCustomCover: true,
         coverClass: "",
         coverUrl: DEFAULT_COVER_URL,
@@ -498,7 +831,225 @@ function buildEmbedCode(videoId) {
     return String.fromCharCode(60) + 'iframe width="560" height="315" src="https://www.youtube.com/embed/' + videoId + '?autoplay=1&playsinline=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>' + String.fromCharCode(60, 47) + 'iframe>';
 }
 
-// 1. 30 秒後彈出的選擇提示視窗 (只問一次)
+function escapeHtml(value) {
+    return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function validateWebUrl(rawUrl, options = { allowEmpty: false }) {
+    const trimmed = String(rawUrl || "").trim();
+    if (!trimmed) {
+        return options.allowEmpty
+            ? { ok: true, normalized: "", reason: "" }
+            : { ok: false, normalized: "", reason: "請輸入有效的 HTTPS 網址。" };
+    }
+
+    let parsed;
+    try {
+        parsed = new URL(trimmed);
+    } catch (_) {
+        return { ok: false, normalized: "", reason: "網址格式不正確，請包含 https://。" };
+    }
+
+    if (parsed.protocol !== "https:") {
+        return { ok: false, normalized: "", reason: "為確保安全，目前只接受 https:// 開頭的連結。" };
+    }
+
+    if (parsed.username || parsed.password) {
+        return { ok: false, normalized: "", reason: "不接受包含帳號密碼資訊的連結。" };
+    }
+
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+    if (!host || !host.includes(".")) {
+        return { ok: false, normalized: "", reason: "網域格式不完整。" };
+    }
+
+    if (SHORTENER_HOSTS.has(host)) {
+        return { ok: false, normalized: "", reason: "不接受短網址（無法確認最終目的地），請改貼原始公開連結。" };
+    }
+
+    const isBlockedDomain = BLOCKED_DOMAINS.some(domain => host === domain || host.endsWith("." + domain));
+    if (isBlockedDomain) {
+        return { ok: false, normalized: "", reason: "偵測到不適合公開展示的限制級或保護名單網域。" };
+    }
+
+    const fullPath = (parsed.pathname + parsed.search).toLowerCase();
+    if (BLOCKED_PATH_PATTERNS.some(regex => regex.test(fullPath))) {
+        return { ok: false, normalized: "", reason: "網址路徑包含不適合公開展示的敏感關鍵字。" };
+    }
+
+    return { ok: true, normalized: parsed.toString(), reason: "" };
+}
+
+function updateContributionCheckUI() {
+    const title = document.getElementById("contribTitle").value.trim();
+    const urlInput = document.getElementById("contribUrl");
+    const coverInput = document.getElementById("contribCover");
+    const statusBox = document.getElementById("urlCheckStatus");
+    const submitBtn = document.getElementById("submitContribBtn");
+
+    const urlCheck = validateWebUrl(urlInput.value, { allowEmpty: false });
+    const coverCheck = validateWebUrl(coverInput.value, { allowEmpty: true });
+
+    urlInput.classList.remove("is-valid", "is-invalid");
+    coverInput.classList.remove("is-valid", "is-invalid");
+
+    if (urlInput.value.trim()) {
+        urlInput.classList.add(urlCheck.ok ? "is-valid" : "is-invalid");
+    }
+    if (coverInput.value.trim()) {
+        coverInput.classList.add(coverCheck.ok ? "is-valid" : "is-invalid");
+    }
+
+    if (!urlCheck.ok) {
+        statusBox.className = "check-status-box warn";
+        statusBox.textContent = "⚠️ " + urlCheck.reason;
+        submitBtn.disabled = true;
+        return false;
+    }
+
+    if (!coverCheck.ok) {
+        statusBox.className = "check-status-box warn";
+        statusBox.textContent = "⚠️ 封面圖網址：" + coverCheck.reason;
+        submitBtn.disabled = true;
+        return false;
+    }
+
+    const visibility = document.querySelector('input[name="contribVisibility"]:checked')?.value || "private";
+    statusBox.className = "check-status-box ok";
+    statusBox.textContent = visibility === "public"
+        ? "✓ 通過安全檢查！送出後將寫入 Google 試算表並保留在本機。"
+        : "✓ 格式正確！只會儲存在你這台裝置的私人清單。";
+    submitBtn.disabled = !title;
+    return Boolean(title);
+}
+
+function openSubmitModal() {
+    document.getElementById("submitModalOverlay").style.display = "flex";
+    updateContributionCheckUI();
+}
+
+function closeSubmitModal() {
+    document.getElementById("submitModalOverlay").style.display = "none";
+}
+
+function loadMyItems() {
+    try {
+        const raw = localStorage.getItem(MY_ITEMS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+        return [];
+    }
+}
+
+function saveMyItem(item) {
+    const list = loadMyItems();
+    list.unshift(item);
+    localStorage.setItem(MY_ITEMS_KEY, JSON.stringify(list.slice(0, 100)));
+}
+
+function deleteMyItem(localId) {
+    if (!localId) return;
+    if (!confirm("確定要從這台裝置移除這筆連結嗎？")) return;
+    const next = loadMyItems().filter(item => item.localId !== localId);
+    localStorage.setItem(MY_ITEMS_KEY, JSON.stringify(next));
+    refreshDisplay();
+}
+
+function toggleMyFilter() {
+    onlyMineMode = !onlyMineMode;
+    const btn = document.getElementById("myFilterBtn");
+    if (btn) {
+        btn.classList.toggle("active", onlyMineMode);
+        btn.textContent = onlyMineMode ? "全部" : "我的";
+        btn.title = onlyMineMode ? "切回全部內容" : "只看我新增的連結";
+    }
+    refreshDisplay();
+}
+
+function getSongDedupKey(song) {
+    return (song.productUrl || song.embedCode || song.title || "").trim().toLowerCase();
+}
+
+function getDisplaySongs(baseSongs) {
+    const myItems = loadMyItems().filter(item => validateWebUrl(item.productUrl || "", { allowEmpty: false }).ok);
+    if (onlyMineMode) {
+        return myItems;
+    }
+    const seen = new Set();
+    return [...myItems, ...baseSongs].filter(song => {
+        const key = getSongDedupKey(song);
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+}
+
+function refreshDisplay() {
+    const baseSongs = loadCachedBaseSongs() || FALLBACK_SONGS;
+    initReels(getDisplaySongs(baseSongs));
+}
+
+async function handleContributionSubmit(event) {
+    event.preventDefault();
+    if (!updateContributionCheckUI()) return;
+
+    const title = document.getElementById("contribTitle").value.trim();
+    const urlCheck = validateWebUrl(document.getElementById("contribUrl").value, { allowEmpty: false });
+    const coverCheck = validateWebUrl(document.getElementById("contribCover").value, { allowEmpty: true });
+    const author = document.getElementById("contribAuthor").value.trim() || "我";
+    const note = document.getElementById("contribNote").value.trim();
+    const visibility = document.querySelector('input[name="contribVisibility"]:checked')?.value || "private";
+
+    const videoId = extractYouTubeId(urlCheck.normalized);
+    const newSong = {
+        localId: "my_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        title,
+        views: note ? `💬 ${note}` : (visibility === "public" ? "✨ 公開分享" : "🔖 我的收藏"),
+        contributor: author,
+        visibility,
+        isMine: true,
+        isCustomCover: true,
+        coverClass: "",
+        coverUrl: coverCheck.normalized || DEFAULT_COVER_URL,
+        productUrl: urlCheck.normalized,
+        embedCode: videoId ? buildEmbedCode(videoId) : "",
+        createdAt: new Date().toISOString()
+    };
+
+    saveMyItem(newSong);
+
+    if (visibility === "public" && SUBMIT_ENDPOINT) {
+        try {
+            await fetch(SUBMIT_ENDPOINT, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(newSong)
+            });
+        } catch (err) {
+            console.warn("寫入試算表失敗，已先保留在本機：", err);
+        }
+    }
+
+    document.getElementById("contributionForm").reset();
+    closeSubmitModal();
+    refreshDisplay();
+
+    if (visibility === "public") {
+        alert(SUBMIT_ENDPOINT
+            ? "已保留在你的裝置，並同步送出至 Google 試算表！"
+            : "已先存在你的裝置（尚未填入 GAS 寫入網址，所以暫未同步到試算表）。");
+    } else {
+        alert("已存入這台裝置的私人清單！");
+    }
+}
+
 setTimeout(function() {
     const modal = document.getElementById('choiceModalOverlay');
     if (modal) modal.style.display = 'flex';
@@ -528,7 +1079,6 @@ function scrollCard(direction) {
     });
 }
 
-// 快速關閉開場遮罩（立刻取消點擊阻擋，最長不超過 600ms）
 let splashHidden = false;
 function hideSplash() {
     if (splashHidden) return;
@@ -614,6 +1164,8 @@ function rowsToSongs(rows) {
     const coverCol = findColumn(headers, ["封面樣式", "封面圖片網址", "coverclass", "coverurl", "封面"]);
     const videoCol = findColumn(headers, ["youtube網址", "youtube連結", "影片網址", "影片連結", "video", "videoid", "youtubeid", "embedcode", "連結", "網址"]);
     const productCol = findColumn(headers, ["產品網址", "產品連結", "外部連結", "producturl", "link", "url"]);
+    const authorCol = findColumn(headers, ["推薦人", "暱稱", "contributor", "author"]);
+    const statusCol = findColumn(headers, ["審核狀態", "狀態", "status"]);
 
     const dataRows = (titleCol >= 0 && (videoCol >= 0 || productCol >= 0)) ? rows.slice(1) : rows;
     const titleIndex = titleCol >= 0 ? titleCol : 0;
@@ -625,8 +1177,10 @@ function rowsToSongs(rows) {
         const videoValue = String(row[videoIndex] || "").trim();
         const videoId = extractYouTubeId(videoValue);
         const productUrl = productCol >= 0 ? String(row[productIndex] || "").trim() : "";
+        const status = statusCol >= 0 ? String(row[statusCol] || "").trim() : "";
 
         if (!title || (!videoId && !productUrl)) return null;
+        if (status && !["OK", "AUTO_OK", "公開"].includes(status.toUpperCase())) return null;
 
         const coverValue = coverCol >= 0 ? String(row[coverCol] || "").trim() : "";
         let coverUrl = "";
@@ -641,6 +1195,7 @@ function rowsToSongs(rows) {
         return {
             title,
             views: viewsCol >= 0 && row[viewsCol] ? String(row[viewsCol]).trim() : "🎵 精彩推薦",
+            contributor: authorCol >= 0 && row[authorCol] ? String(row[authorCol]).trim() : "",
             isCustomCover: true,
             coverClass,
             coverUrl,
@@ -671,6 +1226,19 @@ function recordUserClick(song) {
     }
 }
 
+function loadCachedBaseSongs() {
+    try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                return parsed;
+            }
+        }
+    } catch (_) {}
+    return null;
+}
+
 async function fetchRemoteCSV() {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000);
@@ -689,9 +1257,10 @@ async function fetchRemoteCSV() {
     }
 }
 
-function createCardElement(song) {
+function createCardElement(song, songIndex) {
     const card = document.createElement('div');
     card.className = 'reel-card';
+    card.dataset.songIndex = String(songIndex);
 
     let coverHtml = '';
     const effectiveCoverUrl = song.coverUrl || DEFAULT_COVER_URL;
@@ -702,16 +1271,29 @@ function createCardElement(song) {
         card.dataset.hasCover = "true";
     }
 
+    const badges = [];
+    if (song.visibility === "private") {
+        badges.push(`<span class="private-badge">🔒 只自己看</span>`);
+    } else if (song.contributor) {
+        badges.push(`<span class="contributor-badge">由 ${escapeHtml(song.contributor)} 推薦</span>`);
+    }
+    if (song.isMine && song.localId) {
+        badges.push(`<button type="button" class="delete-local-btn" data-local-id="${escapeHtml(song.localId)}">移除</button>`);
+    }
+
     card.innerHTML = `
         ${coverHtml}
         <div class="video-wrapper"></div>
         <div class="overlay-info">
             <div class="song-text-group">
-                <div class="song-title">${song.title}</div>
-                <div class="song-views">${song.views}</div>
+                <div class="song-title">${escapeHtml(song.title)}</div>
+                <div class="song-meta-row">
+                    <div class="song-views">${escapeHtml(song.views)}</div>
+                    ${badges.join("")}
+                </div>
             </div>
             ${song.isCustomCover ? `
-            <div class="cover-play-btn-wrapper" onclick='playCustomSong(this, ${JSON.stringify(song).replace(/'/g, "&#39;")})'>
+            <div class="cover-play-btn-wrapper" data-action="play">
                 <div class="cover-play-btn">
                     <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                 </div>
@@ -726,9 +1308,35 @@ function createCardElement(song) {
 
 let activeObserver = null;
 let activeScrollHandler = null;
+let containerDelegationBound = false;
+
+function bindContainerDelegation(container) {
+    if (containerDelegationBound) return;
+    containerDelegationBound = true;
+
+    container.addEventListener("click", function(event) {
+        const deleteBtn = event.target.closest(".delete-local-btn");
+        if (deleteBtn) {
+            event.stopPropagation();
+            deleteMyItem(deleteBtn.dataset.localId);
+            return;
+        }
+
+        const playBtn = event.target.closest('[data-action="play"]');
+        if (playBtn) {
+            const card = playBtn.closest(".reel-card");
+            if (!card) return;
+            const songIndex = Number(card.dataset.songIndex);
+            const songObj = Number.isInteger(songIndex) ? currentRenderedSongs[songIndex] : null;
+            playCustomSong(playBtn, card, songObj);
+        }
+    });
+}
 
 function initReels(songDatabase) {
     const container = document.getElementById('reelContainer');
+    bindContainerDelegation(container);
+
     if (activeObserver) {
         activeObserver.disconnect();
         activeObserver = null;
@@ -740,48 +1348,71 @@ function initReels(songDatabase) {
 
     container.innerHTML = '';
 
-    const shuffledSongs = [...songDatabase].sort(() => 0.5 - Math.random());
+    if (!songDatabase.length) {
+        currentRenderedSongs = [];
+        container.innerHTML = `
+            <div class="empty-state">
+                <h3>這裡還沒有你的連結</h3>
+                <p>點右側「＋」新增一筆，可以選擇只留在這台裝置，<br>或公開分享給大家。</p>
+                <button type="button" class="choice-btn-primary" onclick="openSubmitModal()">＋ 新增第一筆</button>
+            </div>
+        `;
+        hideSplash();
+        return;
+    }
+
+    const shuffledSongs = onlyMineMode
+        ? [...songDatabase]
+        : [...songDatabase].sort(() => 0.5 - Math.random());
     const totalOriginal = shuffledSongs.length;
 
-    // 預載第一張封面圖，加速手機首屏顯示
     if (shuffledSongs[0]) {
         preloadImage(shuffledSongs[0].coverUrl || DEFAULT_COVER_URL);
     }
 
     const fragment = document.createDocumentFragment();
-    const infiniteSongs = [...shuffledSongs, ...shuffledSongs, ...shuffledSongs];
-    infiniteSongs.forEach(song => {
-        fragment.appendChild(createCardElement(song));
+    const infiniteSongs = (onlyMineMode || totalOriginal <= 1)
+        ? shuffledSongs
+        : [...shuffledSongs, ...shuffledSongs, ...shuffledSongs];
+
+    currentRenderedSongs = infiniteSongs;
+
+    infiniteSongs.forEach((song, idx) => {
+        fragment.appendChild(createCardElement(song, idx));
     });
     container.appendChild(fragment);
 
     const cards = container.querySelectorAll('.reel-card');
-    if (cards.length > 0) {
+    if (cards.length > 0 && !onlyMineMode && totalOriginal > 1) {
         const randomOffset = Math.floor(Math.random() * totalOriginal);
         const targetIndex = totalOriginal + randomOffset;
         container.scrollTop = cards[targetIndex].offsetTop;
         preloadImage(infiniteSongs[targetIndex]?.coverUrl || DEFAULT_COVER_URL);
+    } else {
+        container.scrollTop = 0;
     }
 
     let scrollTimeout;
-    activeScrollHandler = () => {
-        clearTimeout(scrollTimeout);
-        scrollTimeout = setTimeout(() => {
-            if (!cards.length) return;
-            const singleBlockHeight = cards[0].offsetHeight * totalOriginal;
+    if (!onlyMineMode && totalOriginal > 1) {
+        activeScrollHandler = () => {
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(() => {
+                if (!cards.length) return;
+                const singleBlockHeight = cards[0].offsetHeight * totalOriginal;
 
-            if (container.scrollTop < singleBlockHeight * 0.4) {
-                container.style.scrollSnapType = 'none';
-                container.scrollTop += singleBlockHeight;
-                setTimeout(() => { container.style.scrollSnapType = 'y mandatory'; }, 50);
-            } else if (container.scrollTop > singleBlockHeight * 2.3) {
-                container.style.scrollSnapType = 'none';
-                container.scrollTop -= singleBlockHeight;
-                setTimeout(() => { container.style.scrollSnapType = 'y mandatory'; }, 50);
-            }
-        }, 100);
-    };
-    container.addEventListener('scroll', activeScrollHandler, { passive: true });
+                if (container.scrollTop < singleBlockHeight * 0.4) {
+                    container.style.scrollSnapType = 'none';
+                    container.scrollTop += singleBlockHeight;
+                    setTimeout(() => { container.style.scrollSnapType = 'y mandatory'; }, 50);
+                } else if (container.scrollTop > singleBlockHeight * 2.3) {
+                    container.style.scrollSnapType = 'none';
+                    container.scrollTop -= singleBlockHeight;
+                    setTimeout(() => { container.style.scrollSnapType = 'y mandatory'; }, 50);
+                }
+            }, 100);
+        };
+        container.addEventListener('scroll', activeScrollHandler, { passive: true });
+    }
 
     activeObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
@@ -809,12 +1440,12 @@ function initReels(songDatabase) {
     hideSplash();
 }
 
-function playCustomSong(btnWrapper, songObj) {
+function playCustomSong(btnWrapper, cardEl, songObj) {
     if (songObj) {
         recordUserClick(songObj);
     }
 
-    const card = btnWrapper.closest('.reel-card');
+    const card = cardEl || btnWrapper.closest('.reel-card');
     const wrapper = card.querySelector('.video-wrapper');
     const coverLayer = card.querySelector('.custom-cover-layer');
     const embedCode = card.dataset.embed;
@@ -828,42 +1459,37 @@ function playCustomSong(btnWrapper, songObj) {
             coverLayer.classList.add('fade-out');
         }
     } else if (productUrl) {
-        window.open(productUrl, '_blank');
+        window.open(productUrl, '_blank', 'noopener,noreferrer');
     } else {
         alert("此項目目前沒有設定播放影片或產品連結");
     }
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-    // 最多等 600ms 就讓開場遮罩退場，不讓手機使用者枯等
     const splashTimer = setTimeout(hideSplash, 600);
 
-    let cachedSongs = null;
-    try {
-        const raw = localStorage.getItem(CACHE_KEY);
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-                cachedSongs = parsed;
-            }
-        }
-    } catch (_) {}
+    ["contribTitle", "contribUrl", "contribCover"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("input", updateContributionCheckUI);
+    });
+    document.querySelectorAll('input[name="contribVisibility"]').forEach(radio => {
+        radio.addEventListener("change", updateContributionCheckUI);
+    });
 
-    // 1. 有快取就直接用快取秒開；沒有快取先用備援清單秒開，絕不卡住等網路
-    const initialSongs = cachedSongs || FALLBACK_SONGS;
-    initReels(initialSongs);
+    const cachedSongs = loadCachedBaseSongs();
+    const initialBaseSongs = cachedSongs || FALLBACK_SONGS;
+    initReels(getDisplaySongs(initialBaseSongs));
     clearTimeout(splashTimer);
 
-    // 2. 背景同步最新 CSV，抓到後更新快取；若原本是用備援清單，就順便更新為最新清單
     fetchRemoteCSV()
         .then(freshSongs => {
             if (!freshSongs || !freshSongs.length) return;
-            const prevSerialized = JSON.stringify(initialSongs);
+            const prevSerialized = JSON.stringify(initialBaseSongs);
             const nextSerialized = JSON.stringify(freshSongs);
             localStorage.setItem(CACHE_KEY, nextSerialized);
 
-            if (!cachedSongs && prevSerialized !== nextSerialized) {
-                initReels(freshSongs);
+            if (prevSerialized !== nextSerialized && !onlyMineMode) {
+                initReels(getDisplaySongs(freshSongs));
             }
         })
         .catch(err => {
