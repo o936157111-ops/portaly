@@ -647,7 +647,7 @@ html, body {
 .top-brand-badge img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255, 255, 255, 0.9); pointer-events: none; }
 .top-brand-badge span { color: #fff; font-size: 12px; font-weight: 500; text-shadow: 0 1px 2px rgba(0,0,0,0.5); pointer-events: none; }
 
-/* 右側控制條（僅保留上下滑動） */
+/* 右側控制條（上下滑動 + 音樂入口） */
 .nav-control-bar {
     position: absolute;
     right: 12px;
@@ -669,6 +669,7 @@ html, body {
     border-radius: 50%;
     color: #fff;
     font-size: 16px;
+    text-decoration: none;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -679,6 +680,16 @@ html, body {
 }
 
 .nav-btn:hover { background: rgba(255, 59, 48, 0.85); transform: scale(1.1); }
+
+.nav-btn.music-btn {
+    background: rgba(217, 119, 6, 0.85);
+    border-color: rgba(253, 230, 138, 0.75);
+    font-size: 18px;
+}
+
+.nav-btn.music-btn:hover {
+    background: rgba(245, 158, 11, 0.98);
+}
 
 .empty-state {
     width: 100%;
@@ -798,6 +809,7 @@ html, body {
         <div class="nav-control-bar">
             <button type="button" class="nav-btn" onclick="scrollCard('up')" title="上一首 / 上一頁">▲</button>
             <button type="button" class="nav-btn" onclick="scrollCard('down')" title="下一首 / 下一頁">▼</button>
+            <a class="nav-btn music-btn" href="https://myezlife.com/goldmelody_csv.html" target="_blank" rel="noopener noreferrer" title="聽音樂">🎵</a>
         </div>
 
         <div class="reel-container" id="reelContainer"></div>
