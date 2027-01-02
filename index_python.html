@@ -600,13 +600,27 @@ html, body {
 }
 
 .retract-public-btn {
-    font-size: 11px;
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    padding: 3px 9px;
-    border-radius: 12px;
-    cursor: pointer;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.55);
     background: rgba(217, 119, 6, 0.85);
+    backdrop-filter: blur(4px);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.retract-public-btn:hover {
+    background: rgba(220, 38, 38, 0.9);
+    transform: scale(1.1);
 }
 
 .top-brand-badge {
