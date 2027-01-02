@@ -46,7 +46,7 @@ border-radius: 24px;
 overflow: hidden;
 box-shadow: 0 10px 30px rgba(0,0,0,0.15);
 position: relative;
-background-color: #ffffff;
+background-color: #111111;
 }
 }
 
@@ -66,7 +66,6 @@ background-color: #000000;
 }
 }
 
-/* 左上角常駐 Logo（點擊開啟左側選單） */
 .top-left-logo {
 position: absolute;
 top: max(16px, env(safe-area-inset-top));
@@ -87,7 +86,6 @@ cursor: pointer;
 transform: scale(1.08);
 }
 
-/* 右側功能按鈕群組 */
 .top-right-group {
 position: absolute;
 top: max(95px, calc(env(safe-area-inset-top) + 75px));
@@ -110,6 +108,8 @@ display: flex;
 justify-content: center;
 align-items: center;
 cursor: pointer;
+color: #fff;
+font-size: 16px;
 transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
@@ -124,7 +124,6 @@ height: 16px;
 fill: #ffffff;
 }
 
-/* 左側滑出選單（Drawer）樣式 */
 .side-drawer-overlay {
 position: fixed;
 top: 0;
@@ -210,7 +209,6 @@ background: #222;
 color: #fff;
 }
 
-/* 通用 Modal 樣式 */
 .modal-overlay {
 position: absolute;
 top: 0;
@@ -276,7 +274,6 @@ text-decoration: none;
 font-weight: bold;
 font-size: 12px;
 text-align: center;
-box-shadow: 0 2px 6px rgba(52, 168, 83, 0.3);
 }
 
 .guide-steps {
@@ -331,38 +328,10 @@ cursor: pointer;
 font-size: 14px;
 }
 
-.btn-cancel {
-background: #444;
-color: #fff;
-}
-
-.btn-submit {
-background: #ff3b30;
-color: #fff;
-}
-
-.btn-secondary {
-background: #2196F3;
-color: #fff;
-font-size: 12px;
-padding: 7px;
-border-radius: 6px;
-border: none;
-cursor: pointer;
-text-align: center;
-}
-
-.btn-danger {
-background: #d93025;
-color: #fff;
-font-size: 12px;
-padding: 7px;
-border-radius: 6px;
-border: none;
-cursor: pointer;
-text-align: center;
-margin-top: 4px;
-}
+.btn-cancel { background: #444; color: #fff; }
+.btn-submit { background: #ff3b30; color: #fff; }
+.btn-secondary { background: #2196F3; color: #fff; font-size: 12px; padding: 7px; border-radius: 6px; border: none; cursor: pointer; text-align: center; }
+.btn-danger { background: #d93025; color: #fff; font-size: 12px; padding: 7px; border-radius: 6px; border: none; cursor: pointer; text-align: center; margin-top: 4px; }
 
 .reel-container {
 width: 100%;
@@ -371,7 +340,6 @@ overflow-y: scroll;
 scroll-snap-type: y mandatory;
 -webkit-overflow-scrolling: touch;
 scrollbar-width: none;
-transform: translateZ(0);
 }
 
 .reel-container::-webkit-scrollbar {
@@ -398,19 +366,14 @@ left: 0;
 width: 100%;
 height: 100%;
 z-index: 1;
-display: flex;
-justify-content: center;
-align-items: center;
 }
 
 .video-wrapper iframe {
 width: 100% !important;
 height: 100% !important;
 border: none;
-pointer-events: auto;
 }
 
-/* 手機版封面層預設開啟，點擊後淡出播放；電腦版直接隱藏 */
 .custom-cover-layer {
 position: absolute;
 top: 0;
@@ -421,13 +384,11 @@ background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 50%, rg
 url('https://live.staticflickr.com/65535/55549203944_a7a9f89992_z.jpg') center/cover no-repeat;
 z-index: 5;
 cursor: pointer;
-transition: opacity 0.4s ease;
+transition: opacity 0.35s ease;
 }
 
 @media (min-width: 768px) {
-  .custom-cover-layer {
-    display: none !important;
-  }
+  .custom-cover-layer { display: none !important; }
 }
 
 .custom-cover-layer.fade-out {
@@ -475,33 +436,11 @@ align-items: flex-end;
 pointer-events: none;
 }
 
-.song-text-group {
-pointer-events: auto;
-flex-grow: 1;
-margin-right: 16px;
-}
-
-.cover-play-btn-wrapper {
-pointer-events: auto;
-}
-
-.song-title {
-font-size: 16px;
-font-weight: bold;
-margin-bottom: 8px;
-color: #fff;
-text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-}
-
-.song-views {
-font-size: 12px;
-color: #fff;
-background: rgba(255, 255, 255, 0.2);
-backdrop-filter: blur(4px);
-display: inline-block;
-padding: 3px 10px;
-border-radius: 12px;
-}
+.song-text-group { pointer-events: auto; flex-grow: 1; margin-right: 16px; }
+.cover-play-btn-wrapper { pointer-events: auto; }
+.song-title { font-size: 16px; font-weight: bold; margin-bottom: 8px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+.song-views { font-size: 12px; color: #fff; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(4px); display: inline-block; padding: 3px 10px; border-radius: 12px; }
+.status-box { color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; text-align: center; padding: 24px; gap: 12px; }
 </style>
 
 <script src="https://www.youtube.com/iframe_api"></script>
@@ -509,11 +448,10 @@ border-radius: 12px;
 <body>
 
 <div class="app-frame">
-<!-- 左上角 Logo（點擊開啟左側選單） -->
 <img src="https://myezlife.com/eric-logo.gif" width="40" class="top-left-logo" alt="Menu" onclick="toggleDrawer()">
 
-<!-- 右側功能按鈕群組 -->
 <div class="top-right-group">
+<div class="top-icon-btn" onclick="shuffleNextNow()" title="隨機換一首">🎲</div>
 <div class="top-icon-btn" onclick="openSettingsModal()" title="設定我的專屬歌單">
 <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c-.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
 </div>
@@ -522,7 +460,6 @@ border-radius: 12px;
 </div>
 </div>
 
-<!-- 左側滑出選單結構 -->
 <div class="side-drawer-overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
 <div class="side-drawer" id="sideDrawer">
 <div class="drawer-header">
@@ -538,27 +475,22 @@ border-radius: 12px;
 </div>
 </div>
 
-<!-- 1. 設定面板 Modal -->
 <div id="settingsModal" class="modal-overlay">
 <div class="modal-card">
 <h3>打造你的專屬影音牆</h3>
 <div class="template-guide-box">
 <b>📊 想要製作自己的播放清單？</b>
-<a href="https://docs.google.com/spreadsheets/d/1wHgO9bjq21vu2OFQchkwARwCKU2g-2p7SbxuBQ__mlw/copy" target="_blank" class="template-link-btn">
-📋 點此複製 Google 試算表範本
-</a>
+<a href="https://docs.google.com/spreadsheets/d/1wHgO9bjq21vu2OFQchkwARwCKU2g-2p7SbxuBQ__mlw/copy" target="_blank" class="template-link-btn">📋 點此複製 Google 試算表範本</a>
 <ol class="guide-steps">
-<li>點擊上方按鈕，將範本「建立副本」到你的 Google 雲端。</li>
-<li>填入你想放的歌名與 YouTube 影片網址。</li>
-<li>點選選單「檔案」➔「分享」➔「發布到網路」，選擇「逗號分隔值 (.csv)」並發布，複製該網址貼在下方。</li>
+<li>將範本「建立副本」到你的 Google 雲端。</li>
+<li>填入歌名與 YouTube 影片網址。</li>
+<li>發布成 CSV 網址貼在下方。</li>
 </ol>
 </div>
 <input type="text" id="customCsvInput" placeholder="貼上你的 CSV 發布網址...">
 <button class="btn-secondary" onclick="loadDefaultCsvUrl()">還原為站長預設推薦清單</button>
 <button class="btn-danger" onclick="clearCustomSongs()">🗑️ 清除所有手動新增的自訂歌曲</button>
-<div class="tip-box">
-💡 <b>溫馨小提示</b>：自訂的試算表與新增歌曲會安全地存於您當前的裝置瀏覽器中。
-</div>
+<div class="tip-box">💡 自訂設定會保存在此裝置瀏覽器中。</div>
 <div class="modal-btns">
 <button class="btn-cancel" onclick="closeSettingsModal()">取消</button>
 <button class="btn-submit" onclick="saveCustomCsvUrl()">套用並重新整理</button>
@@ -566,11 +498,10 @@ border-radius: 12px;
 </div>
 </div>
 
-<!-- 2. 新增歌曲 Modal -->
 <div id="addSongModal" class="modal-overlay">
 <div class="modal-card">
 <h3>YouTube 歌曲新增</h3>
-<p>貼上你喜歡的 YouTube 影片網址，立刻排入你的播放清單頂端。</p>
+<p>貼上 YouTube 影片網址，加入你的播放清單。</p>
 <input type="text" id="ytUrlInput" placeholder="請貼上 YouTube 影片網址...">
 <input type="text" id="ytTitleInput" placeholder="輸入歌曲名稱（選填）">
 <div class="modal-btns">
@@ -580,23 +511,24 @@ border-radius: 12px;
 </div>
 </div>
 
-<div class="reel-container" id="reelContainer"></div>
+<div class="reel-container" id="reelContainer">
+  <div class="status-box">正在載入隨機歌單…</div>
+</div>
 </div>
 
 <script>
 const DEFAULT_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOX4kSu5tM7H8A3UPVNr1lEF_7dZwkzqXQrSf7oAJuAqkdVYEDhJh_UjJbfQ0UuKtufPydYSeZJO89/pub?gid=0&single=true&output=csv";
+const FALLBACK_SONGS = [{ title: "生活・簡居・生活 精選好歌", videoId: "dQw4w9WgXcQ", views: "🎵 預設精選", coverUrl: "https://live.staticflickr.com/65535/55549203944_a7a9f89992_z.jpg" }];
 
 let ytPlayers = {};
-let activePlayerIndex = null;
-let globalSongDatabase = [];
-let recentRandomHistory = [];
-let isJumpingRandom = false;
+let songPool = [];
+let recentSongIndices = [];
+let currentSlot = 0;
+let initialized = false;
 const isMobile = window.innerWidth < 768;
 
 window.addEventListener('pageshow', (event) => {
-  if (event.persisted && isMobile) {
-    window.location.reload();
-  }
+  if (event.persisted && isMobile) window.location.reload();
 });
 
 function toggleDrawer() {
@@ -605,477 +537,321 @@ function toggleDrawer() {
 }
 
 function getActiveCsvUrl() {
-  try {
-    return localStorage.getItem('user_custom_csv_url') || DEFAULT_CSV_URL;
-  } catch (e) {
-    return DEFAULT_CSV_URL;
-  }
+  try { return localStorage.getItem('user_custom_csv_url') || DEFAULT_CSV_URL; }
+  catch (e) { return DEFAULT_CSV_URL; }
 }
 
 function parseCSV(text) {
-const rows = [];
-let row = [], cell = "", quoted = false;
-for (let i = 0; i < text.length; i++) {
-const ch = text[i];
-if (ch === '"') {
-if (quoted && text[i + 1] === '"') { cell += '"'; i++; }
-else quoted = !quoted;
-} else if (ch === ',' && !quoted) {
-row.push(cell); cell = "";
-} else if ((ch === '\n' || ch === '\r') && !quoted) {
-if (ch === '\r' && text[i + 1] === '\n') i++;
-row.push(cell); cell = "";
-if (row.some(v => v.trim() !== "")) rows.push(row);
-row = [];
-} else {
-cell += ch;
-}
-}
-if (cell.length || row.length) {
-row.push(cell);
-if (row.some(v => v.trim() !== "")) rows.push(row);
-}
-return rows;
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') {
+      if (quoted && text[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = !quoted;
+    } else if (ch === ',' && !quoted) {
+      row.push(cell); cell = "";
+    } else if ((ch === '\n' || ch === '\r') && !quoted) {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); cell = "";
+      if (row.some(v => v.trim() !== "")) rows.push(row);
+      row = [];
+    } else { cell += ch; }
+  }
+  if (cell.length || row.length) {
+    row.push(cell);
+    if (row.some(v => v.trim() !== "")) rows.push(row);
+  }
+  return rows;
 }
 
-function normalizeHeader(value) {
-return String(value || "").trim().toLowerCase().replace(/[\s_\-（）()【】\[\]]/g, "");
+function normalizeHeader(v) {
+  return String(v || "").trim().toLowerCase().replace(/[\s_\-（）()【】\[\]]/g, "");
 }
 
 function findColumn(headers, aliases) {
-const normalized = headers.map(normalizeHeader);
-for (const alias of aliases) {
-const index = normalized.indexOf(normalizeHeader(alias));
-if (index >= 0) return index;
-}
-return -1;
+  const norm = headers.map(normalizeHeader);
+  for (const a of aliases) {
+    const idx = norm.indexOf(normalizeHeader(a));
+    if (idx >= 0) return idx;
+  }
+  return -1;
 }
 
 function extractYouTubeId(value) {
-const raw = String(value || "").trim();
-if (!raw) return "";
-if (/^[\w-]{11}$/.test(raw)) return raw;
-try {
-const url = new URL(raw);
-if (url.hostname.includes("youtu.be")) return url.pathname.split("/").filter(Boolean)[0] || "";
-if (url.hostname.includes("youtube.com")) {
-if (url.pathname === "/watch") return url.searchParams.get("v") || "";
-const parts = url.pathname.split("/").filter(Boolean);
-const marker = parts.findIndex(part => ["embed", "shorts", "live"].includes(part));
-if (marker >= 0) return parts[marker + 1] || "";
-}
-} catch (_) {}
-const match = raw.match(/(?:youtube\.com\/(?:embed\/|shorts\/|live\/|watch\?v=)|youtu\.be\/)([\w-]{11})/);
-return match ? match[1] : "";
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  if (/^[\w-]{11}$/.test(raw)) return raw;
+  try {
+    const u = new URL(raw);
+    if (u.hostname.includes("youtu.be")) return u.pathname.split("/").filter(Boolean)[0] || "";
+    if (u.hostname.includes("youtube.com")) {
+      if (u.pathname === "/watch") return u.searchParams.get("v") || "";
+      const parts = u.pathname.split("/").filter(Boolean);
+      const m = parts.findIndex(p => ["embed", "shorts", "live"].includes(p));
+      if (m >= 0) return parts[m + 1] || "";
+    }
+  } catch (_) {}
+  const match = raw.match(/(?:youtube\.com\/(?:embed\/|shorts\/|live\/|watch\?v=)|youtu\.be\/)([\w-]{11})/);
+  return match ? match[1] : "";
 }
 
 function rowsToSongs(rows) {
-if (!rows.length) return [];
-const headers = rows[0];
-const titleCol = findColumn(headers, ["歌曲名稱", "歌曲", "歌名", "title", "song", "name"]);
-const viewsCol = findColumn(headers, ["熱門標籤", "views", "標籤", "分類", "描述"]);
-const coverCol = findColumn(headers, ["封面樣式", "封面圖片網址", "coverclass", "coverurl", "封面"]);
-const videoCol = findColumn(headers, ["youtube網址", "youtube連結", "影片網址", "影片連結", "video", "videoid", "youtubeid", "embedcode", "連結", "網址"]);
+  if (!rows.length) return [];
+  const headers = rows[0];
+  const titleCol = findColumn(headers, ["歌曲名稱", "歌曲", "歌名", "title", "song", "name"]);
+  const viewsCol = findColumn(headers, ["熱門標籤", "views", "標籤", "分類", "描述"]);
+  const coverCol = findColumn(headers, ["封面樣式", "封面圖片網址", "coverclass", "coverurl", "封面"]);
+  const videoCol = findColumn(headers, ["youtube網址", "youtube連結", "影片網址", "影片連結", "video", "videoid", "youtubeid", "embedcode", "連結", "網址"]);
+  const dataRows = (titleCol >= 0 && videoCol >= 0) ? rows.slice(1) : rows;
+  const titleIdx = titleCol >= 0 ? titleCol : 0;
+  const videoIdx = videoCol >= 0 ? videoCol : 3;
 
-const dataRows = titleCol >= 0 && videoCol >= 0 ? rows.slice(1) : rows;
-const titleIndex = titleCol >= 0 && videoCol >= 0 ? titleCol : 0;
-const videoIndex = videoCol >= 0 && videoCol >= 0 ? videoCol : 3;
-
-return dataRows.map(row => {
-const title = String(row[titleIndex] || "").trim();
-const videoValue = String(row[videoIndex] || "").trim();
-const videoId = extractYouTubeId(videoValue);
-
-if (!title || !videoId) return null;
-
-const coverValue = coverCol >= 0 ? String(row[coverCol] || "").trim() : "";
-let coverUrl = "";
-let coverClass = "";
-
-if (coverValue.startsWith("http://") || coverValue.startsWith("https://")) {
-coverUrl = coverValue;
-} else {
-coverClass = coverValue;
-}
-
-return {
-title,
-videoId: videoId,
-views: viewsCol >= 0 && row[viewsCol] ? String(row[viewsCol]).trim() : "🎵 正在播放",
-isCustomCover: true,
-coverClass: coverClass,
-coverUrl: coverUrl
-};
-}).filter(Boolean);
-}
-
-function shuffleArray(list) {
-  const arr = [...list];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
+  return dataRows.map(row => {
+    const title = String(row[titleIdx] || "").trim();
+    const videoId = extractYouTubeId(String(row[videoIdx] || "").trim());
+    if (!title || !videoId) return null;
+    const coverRaw = coverCol >= 0 ? String(row[coverCol] || "").trim() : "";
+    return {
+      title,
+      videoId,
+      views: viewsCol >= 0 && row[viewsCol] ? String(row[viewsCol]).trim() : "🎵 隨機播放",
+      coverUrl: coverRaw.startsWith("http") ? coverRaw : ""
+    };
+  }).filter(Boolean);
 }
 
 function getCustomUserSongs() {
   try {
-    let songs = JSON.parse(localStorage.getItem('user_added_songs')) || [];
-    return songs.map(song => {
-      if (!song.videoId && song.embedCode) {
-        song.videoId = extractYouTubeId(song.embedCode);
-      }
-      return song;
-    }).filter(song => song && song.videoId);
-  } catch (e) {
-    return [];
+    const list = JSON.parse(localStorage.getItem('user_added_songs')) || [];
+    return list.map(s => ({
+      title: s.title || "自訂好歌",
+      videoId: s.videoId || extractYouTubeId(s.embedCode || ""),
+      views: s.views || "🌟 自訂收藏",
+      coverUrl: s.coverUrl || ""
+    })).filter(s => s.videoId);
+  } catch (e) { return []; }
+}
+
+function pickRandomIndex(excludeIdx = -1) {
+  if (songPool.length <= 1) return 0;
+  const blocked = new Set(recentSongIndices.slice(-Math.min(3, songPool.length - 1)));
+  if (excludeIdx >= 0) blocked.add(excludeIdx);
+  const candidates = [];
+  for (let i = 0; i < songPool.length; i++) {
+    if (!blocked.has(i)) candidates.push(i);
   }
+  const pool = candidates.length ? candidates : Array.from({ length: songPool.length }, (_, i) => i).filter(i => i !== excludeIdx);
+  const picked = pool[Math.floor(Math.random() * pool.length)];
+  recentSongIndices.push(picked);
+  if (recentSongIndices.length > 10) recentSongIndices.shift();
+  return picked;
 }
 
 function openSettingsModal() {
   document.getElementById('customCsvInput').value = localStorage.getItem('user_custom_csv_url') || '';
   document.getElementById('settingsModal').style.display = 'flex';
 }
-
-function closeSettingsModal() {
-  document.getElementById('settingsModal').style.display = 'none';
-}
-
-function loadDefaultCsvUrl() {
-  localStorage.removeItem('user_custom_csv_url');
-  alert("已還原為站長預設推薦清單！");
-  location.reload();
-}
-
+function closeSettingsModal() { document.getElementById('settingsModal').style.display = 'none'; }
+function loadDefaultCsvUrl() { localStorage.removeItem('user_custom_csv_url'); location.reload(); }
 function clearCustomSongs() {
   if (confirm("確定要清除所有手動新增的自訂歌曲嗎？")) {
     localStorage.removeItem('user_added_songs');
-    alert("已成功清除所有手動新增的歌曲！");
     location.reload();
   }
 }
-
 function saveCustomCsvUrl() {
   const url = document.getElementById('customCsvInput').value.trim();
-  if (url) {
-    localStorage.setItem('user_custom_csv_url', url);
-    alert("設定成功！已切換為你的專屬試算表網址。");
-  } else {
-    localStorage.removeItem('user_custom_csv_url');
-    alert("已清除自訂設定，將使用預設清單。");
-  }
+  if (url) localStorage.setItem('user_custom_csv_url', url);
+  else localStorage.removeItem('user_custom_csv_url');
   closeSettingsModal();
   location.reload();
 }
-
-function openAddModal() {
-  document.getElementById('addSongModal').style.display = 'flex';
-}
-
+function openAddModal() { document.getElementById('addSongModal').style.display = 'flex'; }
 function closeAddModal() {
   document.getElementById('addSongModal').style.display = 'none';
   document.getElementById('ytUrlInput').value = '';
   document.getElementById('ytTitleInput').value = '';
 }
-
 function addNewYouTubeSong() {
   const urlVal = document.getElementById('ytUrlInput').value.trim();
-  let titleVal = document.getElementById('ytTitleInput').value.trim();
   const videoId = extractYouTubeId(urlVal);
-  if (!videoId) {
-    alert("請輸入有效的 YouTube 影片網址！");
-    return;
-  }
-  if (!titleVal) {
-    titleVal = "自訂加入的精選好歌 (" + videoId + ")";
-  }
-
-  const newSong = {
-    title: titleVal,
-    videoId: videoId,
-    views: "🌟 自訂收藏",
-    isCustomCover: true,
-    coverClass: "",
-    coverUrl: "https://live.staticflickr.com/65535/55549203944_a7a9f89992_z.jpg"
-  };
-
-  try {
-    let customSongs = getCustomUserSongs();
-    customSongs.unshift(newSong);
-    localStorage.setItem('user_added_songs', JSON.stringify(customSongs));
-  } catch (e) {}
-
-  alert("新增成功！已加入你的播放清單。");
+  if (!videoId) { alert("請輸入有效的 YouTube 影片網址！"); return; }
+  const titleVal = document.getElementById('ytTitleInput').value.trim() || ("自訂好歌 (" + videoId + ")");
+  const list = getCustomUserSongs();
+  list.unshift({ title: titleVal, videoId, views: "🌟 自訂收藏", coverUrl: "" });
+  try { localStorage.setItem('user_added_songs', JSON.stringify(list)); } catch (e) {}
   closeAddModal();
   location.reload();
 }
 
-async function loadSongDatabase() {
-  const activeUrl = getActiveCsvUrl();
-  const response = await fetch(activeUrl, { cache: "no-store" });
-  if (!response.ok) throw new Error("CSV 資料載入失敗（HTTP " + response.status + "）");
-  const csvText = await response.text();
-  const csvSongs = rowsToSongs(parseCSV(csvText.replace(/^\uFEFF/, "")));
-  const customSongs = getCustomUserSongs();
-  const merged = shuffleArray([...customSongs, ...csvSongs]);
-  if (!merged.length) throw new Error("CSV 中找不到有效歌曲。請確認連結正確。");
-  return merged;
-}
+function setCardSong(slot, songIdx) {
+  const card = document.querySelector(`.reel-card[data-slot="${slot}"]`);
+  const song = songPool[songIdx];
+  if (!card || !song) return;
 
-function pickRandomSongIndex(excludeIndex = -1) {
-  const total = globalSongDatabase.length;
-  if (total <= 1) return 0;
-
-  const blocked = new Set(recentRandomHistory.slice(-Math.min(3, total - 1)));
-  if (excludeIndex >= 0) blocked.add(excludeIndex);
-
-  const candidates = [];
-  for (let i = 0; i < total; i++) {
-    if (!blocked.has(i)) candidates.push(i);
-  }
-  const pool = candidates.length ? candidates : Array.from({ length: total }, (_, i) => i).filter(i => i !== excludeIndex);
-  const chosen = pool[Math.floor(Math.random() * pool.length)];
-
-  recentRandomHistory.push(chosen);
-  if (recentRandomHistory.length > 8) recentRandomHistory.shift();
-  return chosen;
-}
-
-function applySongToCard(card, index, song) {
-  card.dataset.index = index;
+  card.dataset.songIndex = String(songIdx);
   card.dataset.videoId = song.videoId;
-  card.dataset.title = song.title;
+  card.querySelector('.song-title').textContent = song.title;
+  card.querySelector('.song-views').textContent = song.views;
 
-  const titleEl = card.querySelector('.song-title');
-  const viewsEl = card.querySelector('.song-views');
-  if (titleEl) titleEl.textContent = song.title;
-  if (viewsEl) viewsEl.textContent = song.views;
-
-  const coverLayer = card.querySelector('.custom-cover-layer');
-  if (coverLayer) {
-    coverLayer.classList.remove('fade-out');
+  const cover = card.querySelector('.custom-cover-layer');
+  if (cover) {
+    cover.classList.remove('fade-out');
     if (song.coverUrl) {
-      coverLayer.style.backgroundImage = `linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.1)),url('${song.coverUrl.replace(/'/g, "%27")}')`;
+      cover.style.backgroundImage = `linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.1)),url('${song.coverUrl.replace(/'/g, "%27")}')`;
     }
   }
 }
 
-function destroyPlayer(index) {
-  const player = ytPlayers[index];
-  if (player && typeof player.destroy === 'function') {
-    try { player.destroy(); } catch (e) {}
+function resetSlotPlayer(slot) {
+  const p = ytPlayers[slot];
+  if (p && typeof p.destroy === 'function') {
+    try { p.destroy(); } catch (e) {}
   }
-  delete ytPlayers[index];
-
-  const card = document.querySelector(`.reel-card[data-index="${index}"]`);
-  const wrapper = card ? card.querySelector('.video-wrapper') : null;
-  if (wrapper) {
-    wrapper.innerHTML = `<div id="yt-player-${index}" style="width:100%;height:100%;"></div>`;
-  }
+  delete ytPlayers[slot];
+  const wrapper = document.querySelector(`.reel-card[data-slot="${slot}"] .video-wrapper`);
+  if (wrapper) wrapper.innerHTML = `<div id="yt-player-${slot}" style="width:100%;height:100%;"></div>`;
 }
 
-function createOrPlayPlayer(index, videoId) {
-  stopAllPlayersExceptActive(index);
-  activePlayerIndex = index;
+function playSlot(slot, autoPlay) {
+  const card = document.querySelector(`.reel-card[data-slot="${slot}"]`);
+  if (!card) return;
+  const videoId = card.dataset.videoId;
+  currentSlot = slot;
 
-  if (!ytPlayers[index]) {
-    try {
-      ytPlayers[index] = new YT.Player(`yt-player-${index}`, {
-        videoId: videoId,
-        playerVars: { 'autoplay': 1, 'playsinline': 1, 'controls': 1, 'rel': 0 },
-        events: {
-          'onReady': (e) => { try { e.target.playVideo(); } catch (err) {} },
-          'onStateChange': (e) => onPlayerStateChange(e, index)
+  Object.keys(ytPlayers).forEach(k => {
+    if (Number(k) !== slot) {
+      try { ytPlayers[k].pauseVideo(); } catch (e) {}
+    }
+  });
+
+  if (!window.YT || !window.YT.Player) {
+    const wrapper = card.querySelector('.video-wrapper');
+    if (wrapper) {
+      wrapper.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=${autoPlay ? 1 : 0}&playsinline=1&controls=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    }
+    return;
+  }
+
+  if (!ytPlayers[slot]) {
+    ytPlayers[slot] = new YT.Player(`yt-player-${slot}`, {
+      videoId,
+      playerVars: { autoplay: autoPlay ? 1 : 0, playsinline: 1, controls: 1, rel: 0 },
+      events: {
+        onReady: (e) => { if (autoPlay) { try { e.target.playVideo(); } catch (_) {} } },
+        onStateChange: (e) => {
+          if (e.data === YT.PlayerState.ENDED) shuffleNextNow();
         }
-      });
-    } catch (err) {}
-  } else {
-    try {
-      ytPlayers[index].loadVideoById(videoId);
-    } catch (err) {}
+      }
+    });
+  } else if (autoPlay) {
+    try { ytPlayers[slot].playVideo(); } catch (_) {}
   }
 }
 
-function jumpToRandomCard(currentIndex, direction = 'down') {
+function handleMobilePlay(event, slot) {
+  event.stopPropagation();
+  const cover = document.querySelector(`.reel-card[data-slot="${slot}"] .custom-cover-layer`);
+  if (cover) cover.classList.add('fade-out');
+  playSlot(slot, true);
+}
+
+function shuffleNextNow() {
   const container = document.getElementById('reelContainer');
   const cards = Array.from(container.querySelectorAll('.reel-card'));
-  if (cards.length < 3 || globalSongDatabase.length <= 1 || isJumpingRandom) return;
+  if (!cards.length || !songPool.length) return;
+  const curCard = cards[currentSlot] || cards[0];
+  const curSongIdx = Number(curCard.dataset.songIndex || -1);
+  const nextSlot = (currentSlot + 1) % cards.length;
+  const nextSongIdx = pickRandomIndex(curSongIdx);
 
-  isJumpingRandom = true;
-  const targetCardIndex = direction === 'up' ? 0 : 2;
-  const targetCard = cards[targetCardIndex];
-  const randomSongIdx = pickRandomSongIndex(currentIndex);
-  const nextSong = globalSongDatabase[randomSongIdx];
-
-  destroyPlayer(targetCardIndex);
-  applySongToCard(targetCard, randomSongIdx, nextSong);
-
-  container.style.scrollSnapType = 'none';
-  container.scrollTop = targetCard.offsetTop;
-
-  setTimeout(() => {
-    container.style.scrollSnapType = 'y mandatory';
-    if (!isMobile) {
-      createOrPlayPlayer(targetCardIndex, nextSong.videoId);
-    }
-    setTimeout(() => { isJumpingRandom = false; }, 220);
-  }, 60);
+  resetSlotPlayer(nextSlot);
+  setCardSong(nextSlot, nextSongIdx);
+  container.scrollTo({ top: cards[nextSlot].offsetTop, behavior: 'smooth' });
+  setTimeout(() => playSlot(nextSlot, !isMobile), 250);
 }
 
-function initReels(songDatabase) {
-  globalSongDatabase = songDatabase;
-  recentRandomHistory = [];
+function buildCards() {
   const container = document.getElementById('reelContainer');
-  if (!container) return;
   container.innerHTML = '';
 
-  const slotSongs = [
-    songDatabase[pickRandomSongIndex(-1)],
-    songDatabase[pickRandomSongIndex(-1)],
-    songDatabase[pickRandomSongIndex(-1)]
-  ];
-
-  slotSongs.forEach((song, index) => {
+  for (let slot = 0; slot < 3; slot++) {
+    const songIdx = pickRandomIndex(-1);
+    const song = songPool[songIdx];
     const card = document.createElement('div');
     card.className = 'reel-card';
-    card.dataset.index = index;
+    card.dataset.slot = String(slot);
+    card.dataset.songIndex = String(songIdx);
     card.dataset.videoId = song.videoId;
-    card.dataset.title = song.title;
 
-    let coverHtml = '';
-    if (song.isCustomCover && isMobile) {
-      const extraClass = song.coverClass ? ` ${song.coverClass}` : '';
-      coverHtml = `<div class="custom-cover-layer${extraClass}" onclick="handleMobilePlay(event, ${index})" ${song.coverUrl ? `style="background-image:linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.1)),url('${song.coverUrl.replace(/'/g, "%27")}')"` : ""}>
-        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);" class="cover-play-btn-wrapper">
-          <div class="cover-play-btn" title="播放影片">
-            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    const coverHtml = isMobile
+      ? `<div class="custom-cover-layer" onclick="handleMobilePlay(event, ${slot})" ${song.coverUrl ? `style="background-image:linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.1)),url('${song.coverUrl.replace(/'/g, "%27")}')"` : ""}>
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);" class="cover-play-btn-wrapper">
+            <div class="cover-play-btn" title="播放影片"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
           </div>
-        </div>
-      </div>`;
-    }
+        </div>`
+      : '';
 
     card.innerHTML = `
       ${coverHtml}
-      <div class="video-wrapper"><div id="yt-player-${index}" style="width:100%;height:100%;"></div></div>
+      <div class="video-wrapper"><div id="yt-player-${slot}" style="width:100%;height:100%;"></div></div>
       <div class="overlay-info">
         <div class="song-text-group">
           <div class="song-title">${song.title}</div>
           <div class="song-views">${song.views}</div>
         </div>
-        ${song.isCustomCover ? `
-        <a href="https://myezlife.com/index-1.html" target="_blank" class="cover-play-btn-wrapper" style="text-decoration: none;">
-          <div class="cover-play-btn" title="回首頁" style="background:#333; width:38px; height:38px;">
+        <a href="https://myezlife.com/index-1.html" target="_blank" class="cover-play-btn-wrapper" style="text-decoration:none;">
+          <div class="cover-play-btn" title="回首頁" style="background:#333;width:38px;height:38px;">
             <svg viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
           </div>
-        </a>` : ''}
+        </a>
       </div>
     `;
     container.appendChild(card);
-  });
-
-  const cards = Array.from(container.querySelectorAll('.reel-card'));
-  const middleCard = cards[1];
-  if (middleCard) {
-    container.style.scrollSnapType = 'none';
-    container.scrollTop = middleCard.offsetTop;
-    setTimeout(() => { container.style.scrollSnapType = 'y mandatory'; }, 50);
   }
 
-  let scrollDebounce = null;
-  const handleSettledScroll = () => {
-    if (isJumpingRandom || !cards[0]) return;
-    const h = cards[0].offsetHeight;
-    if (!h) return;
-    const currentCardIdx = Math.round(container.scrollTop / h);
-    if (currentCardIdx === 0) {
-      jumpToRandomCard(parseInt(cards[0].dataset.index, 10), 'up');
-    } else if (currentCardIdx >= 2) {
-      jumpToRandomCard(parseInt(cards[2].dataset.index, 10), 'down');
-    }
-  };
-
+  let scrollTimer = null;
   container.addEventListener('scroll', () => {
-    stopAllPlayersExceptActive(-1);
-    clearTimeout(scrollDebounce);
-    scrollDebounce = setTimeout(handleSettledScroll, 140);
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      const cards = Array.from(container.querySelectorAll('.reel-card'));
+      const h = cards[0] ? cards[0].offsetHeight : 0;
+      if (!h) return;
+      const landed = Math.max(0, Math.min(cards.length - 1, Math.round(container.scrollTop / h)));
+      if (landed !== currentSlot) {
+        const prevIdx = Number(cards[currentSlot].dataset.songIndex || -1);
+        resetSlotPlayer(landed);
+        setCardSong(landed, pickRandomIndex(prevIdx));
+        playSlot(landed, !isMobile);
+      }
+    }, 160);
   }, { passive: true });
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      const card = entry.target;
-      const index = parseInt(card.dataset.index, 10);
-      const videoId = card.dataset.videoId;
-
-      if (entry.isIntersecting) {
-        activePlayerIndex = index;
-        if (!isMobile && !isJumpingRandom) {
-          createOrPlayPlayer(index, videoId);
-        }
-      } else {
-        if (ytPlayers[index]) {
-          try { ytPlayers[index].pauseVideo(); } catch (err) {}
-        }
-        if (activePlayerIndex === index) {
-          activePlayerIndex = null;
-        }
-      }
-    });
-  }, { threshold: 0.6 });
-
-  cards.forEach(card => observer.observe(card));
-}
-
-function handleMobilePlay(event, index) {
-  const card = document.querySelector(`.reel-card[data-index="${index}"]`);
-  if (!card) return;
-  const coverLayer = card.querySelector('.custom-cover-layer');
-  const videoId = card.dataset.videoId;
-
-  createOrPlayPlayer(index, videoId);
-  if (coverLayer) {
-    coverLayer.classList.add('fade-out');
+  if (!isMobile) {
+    playSlot(0, true);
   }
 }
 
-function stopAllPlayersExceptActive(exceptIndex = -1) {
-  for (let idx in ytPlayers) {
-    if (parseInt(idx, 10) !== exceptIndex) {
-      try {
-        if (ytPlayers[idx] && typeof ytPlayers[idx].pauseVideo === 'function') {
-          ytPlayers[idx].pauseVideo();
-        }
-      } catch (e) {}
-    }
-  }
-}
-
-function onPlayerStateChange(event, index) {
-  if (event.data === YT.PlayerState.ENDED) {
-    const card = document.querySelector(`.reel-card[data-index="${index}"]`);
-    const currentSongIdx = card ? parseInt(card.dataset.index, 10) : -1;
-    jumpToRandomCard(currentSongIdx, 'down');
-  }
-}
-
-async function onYouTubeIframeAPIReady() {
+async function bootApp() {
+  if (initialized) return;
+  initialized = true;
   try {
-    const songs = await loadSongDatabase();
-    initReels(songs);
-
-    if (!isMobile && songs.length > 0) {
-      const middleCard = document.querySelectorAll('.reel-card')[1];
-      if (middleCard) {
-        createOrPlayPlayer(1, middleCard.dataset.videoId);
-      }
-    }
-  } catch (err) {
-    console.error(err);
-    const container = document.getElementById('reelContainer');
-    if (container) {
-      container.innerHTML = `<div style="color:#fff;display:flex;justify-content:center;align-items:center;height:100%;text-align:center;padding:20px;">載入歌單發生錯誤：${err.message}</div>`;
-    }
+    const res = await fetch(getActiveCsvUrl(), { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const text = await res.text();
+    const csvSongs = rowsToSongs(parseCSV(text.replace(/^\uFEFF/, "")));
+    songPool = [...getCustomUserSongs(), ...csvSongs];
+    if (!songPool.length) songPool = FALLBACK_SONGS;
+  } catch (e) {
+    console.warn("CSV 載入失敗，使用備援歌單：", e);
+    songPool = FALLBACK_SONGS;
   }
+  buildCards();
 }
+
+window.onYouTubeIframeAPIReady = bootApp;
+document.addEventListener("DOMContentLoaded", () => setTimeout(bootApp, 800));
 </script>
 </body>
 </html>
