@@ -569,7 +569,7 @@ html, body {
     border-radius: 12px;
 }
 
-/* 左下方標籤處的站長「＋」按鈕 */
+/* 左下方標籤處的站長「＋」與「－」按鈕 */
 .inline-add-btn {
     width: 24px;
     height: 24px;
@@ -1387,7 +1387,7 @@ function createCardElement(song, songIndex) {
 
     if (ownerUnlocked) {
         badges.push(
-            `<button type="button" class="retract-public-btn" data-song-index="${songIndex}">撤回公開</button>`
+            `<button type="button" class="retract-public-btn" data-song-index="${songIndex}" title="撤回公開">－</button>`
         );
     }
 
@@ -1517,7 +1517,7 @@ function initReels(songDatabase) {
         container.innerHTML = `
             <div class="empty-state">
                 <h3>目前沒有公開內容</h3>
-                <p>點擊下方按鈕輸入站長動態密碼，<br>即可新增第一筆內容到 Google 試算表。</p>
+                <p>點擊下方按鈕驗證後，<br>即可新增第一筆內容到 Google 試算表。</p>
                 <button type="button" class="choice-btn-primary" onclick="requestOpenSubmitModal()">＋ 新增內容</button>
             </div>
         `;
