@@ -521,7 +521,7 @@ pointer-events: none;
 
 <script>
 const DEFAULT_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOX4kSu5tM7H8A3UPVNr1lEF_7dZwkzqXQrSf7oAJuAqkdVYEDhJh_UjJbfQ0UuKtufPydYSeZJO89/pub?gid=0&single=true&output=csv";
-const FALLBACK_SONGS = [{ title: "生活・簡居・生活 精選好歌", videoId: "dQw4w9WgXcQ", views: "🎵 預設精選", coverUrl: "https://live.staticflickr.com/65535/55549203944_a7a9f89992_z.jpg" }];
+const FALLBACK_SONGS = [{ title: "生活・簡居・生活 精選好歌", videoId: "dQw4w9WgXcQ", views: "🎵 預設精選", coverUrl: "" }];
 
 let ytPlayers = {};
 let songPool = [];
@@ -600,12 +600,20 @@ function extractYouTubeId(value) {
   return match ? match[1] : "";
 }
 
+function isMusicOnlyEntry(title, views, rawUrl) {
+  const text = `${title} ${views} ${rawUrl}`.toLowerCase();
+  if (/\/shorts\//i.test(rawUrl)) return false;
+  const blockedKeywords = [
+    "隨筆", "新聞", "教學", "開箱", "vlog", "短劇", "好劇", "直播", "live", "podcast"
+  ];
+  return !blockedKeywords.some(kw => text.includes(kw));
+}
+
 function rowsToSongs(rows) {
   if (!rows.length) return [];
   const headers = rows[0];
   const titleCol = findColumn(headers, ["歌曲名稱", "歌曲", "歌名", "title", "song", "name"]);
   const viewsCol = findColumn(headers, ["熱門標籤", "views", "標籤", "分類", "描述"]);
-  const coverCol = findColumn(headers, ["封面樣式", "封面圖片網址", "coverclass", "coverurl", "封面"]);
   const videoCol = findColumn(headers, ["youtube網址", "youtube連結", "影片網址", "影片連結", "video", "videoid", "youtubeid", "embedcode", "連結", "網址"]);
   const dataRows = (titleCol >= 0 && videoCol >= 0) ? rows.slice(1) : rows;
   const titleIdx = titleCol >= 0 ? titleCol : 0;
@@ -613,14 +621,17 @@ function rowsToSongs(rows) {
 
   return dataRows.map(row => {
     const title = String(row[titleIdx] || "").trim();
-    const videoId = extractYouTubeId(String(row[videoIdx] || "").trim());
+    const rawVideo = String(row[videoIdx] || "").trim();
+    const videoId = extractYouTubeId(rawVideo);
+    const views = viewsCol >= 0 && row[viewsCol] ? String(row[viewsCol]).trim() : "🎵 純聽歌";
     if (!title || !videoId) return null;
-    const coverRaw = coverCol >= 0 ? String(row[coverCol] || "").trim() : "";
+    if (!isMusicOnlyEntry(title, views, rawVideo)) return null;
+
     return {
       title,
       videoId,
-      views: viewsCol >= 0 && row[viewsCol] ? String(row[viewsCol]).trim() : "🎵 隨機播放",
-      coverUrl: coverRaw.startsWith("http") ? coverRaw : ""
+      views,
+      coverUrl: ""
     };
   }).filter(Boolean);
 }
@@ -632,7 +643,7 @@ function getCustomUserSongs() {
       title: s.title || "自訂好歌",
       videoId: s.videoId || extractYouTubeId(s.embedCode || ""),
       views: s.views || "🌟 自訂收藏",
-      coverUrl: s.coverUrl || ""
+      coverUrl: ""
     })).filter(s => s.videoId);
   } catch (e) { return []; }
 }
@@ -757,7 +768,7 @@ function appendCards(songIndices) {
     card.dataset.videoId = song.videoId;
 
     const coverHtml = isMobile
-      ? `<div class="custom-cover-layer" onclick="handleMobilePlay(event, ${slot})" ${song.coverUrl ? `style="background-image:linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.1)),url('${song.coverUrl.replace(/'/g, "%27")}')"` : ""}>
+      ? `<div class="custom-cover-layer" onclick="handleMobilePlay(event, ${slot})">
           <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);" class="cover-play-btn-wrapper">
             <div class="cover-play-btn" title="播放影片"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
           </div>
