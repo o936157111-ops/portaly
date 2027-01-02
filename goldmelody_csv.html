@@ -111,6 +111,7 @@ cursor: pointer;
 color: #fff;
 font-size: 16px;
 transition: transform 0.2s ease, background-color 0.2s ease;
+user-select: none;
 }
 
 .top-icon-btn:hover {
@@ -458,6 +459,8 @@ pointer-events: none;
 <div class="top-icon-btn" onclick="openAddModal()" title="貼上 YT 網址新增歌曲">
 <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
 </div>
+<div class="top-icon-btn" onclick="stepRandom('up')" title="上一首" style="font-size:14px;">▲</div>
+<div class="top-icon-btn" onclick="stepRandom('down')" title="下一首" style="font-size:14px;">▼</div>
 </div>
 
 <div class="side-drawer-overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
@@ -522,6 +525,7 @@ const FALLBACK_SONGS = [{ title: "生活・簡居・生活 精選好歌", videoI
 
 let ytPlayers = {};
 let songPool = [];
+let playQueue = [];
 let recentSongIndices = [];
 let currentSlot = 0;
 let initialized = false;
@@ -648,6 +652,17 @@ function pickRandomIndex(excludeIdx = -1) {
   return picked;
 }
 
+function buildPlayQueue(minLength = 30) {
+  playQueue = [];
+  const targetLen = Math.max(songPool.length * 2, minLength);
+  let prev = -1;
+  for (let i = 0; i < targetLen; i++) {
+    const idx = pickRandomIndex(prev);
+    playQueue.push(idx);
+    prev = idx;
+  }
+}
+
 function openSettingsModal() {
   document.getElementById('customCsvInput').value = localStorage.getItem('user_custom_csv_url') || '';
   document.getElementById('settingsModal').style.display = 'flex';
@@ -685,35 +700,6 @@ function addNewYouTubeSong() {
   location.reload();
 }
 
-function setCardSong(slot, songIdx) {
-  const card = document.querySelector(`.reel-card[data-slot="${slot}"]`);
-  const song = songPool[songIdx];
-  if (!card || !song) return;
-
-  card.dataset.songIndex = String(songIdx);
-  card.dataset.videoId = song.videoId;
-  card.querySelector('.song-title').textContent = song.title;
-  card.querySelector('.song-views').textContent = song.views;
-
-  const cover = card.querySelector('.custom-cover-layer');
-  if (cover) {
-    cover.classList.remove('fade-out');
-    if (song.coverUrl) {
-      cover.style.backgroundImage = `linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.1)),url('${song.coverUrl.replace(/'/g, "%27")}')`;
-    }
-  }
-}
-
-function resetSlotPlayer(slot) {
-  const p = ytPlayers[slot];
-  if (p && typeof p.destroy === 'function') {
-    try { p.destroy(); } catch (e) {}
-  }
-  delete ytPlayers[slot];
-  const wrapper = document.querySelector(`.reel-card[data-slot="${slot}"] .video-wrapper`);
-  if (wrapper) wrapper.innerHTML = `<div id="yt-player-${slot}" style="width:100%;height:100%;"></div>`;
-}
-
 function playSlot(slot, autoPlay) {
   const card = document.querySelector(`.reel-card[data-slot="${slot}"]`);
   if (!card) return;
@@ -728,7 +714,7 @@ function playSlot(slot, autoPlay) {
 
   if (!window.YT || !window.YT.Player) {
     const wrapper = card.querySelector('.video-wrapper');
-    if (wrapper) {
+    if (wrapper && !wrapper.querySelector('iframe')) {
       wrapper.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=${autoPlay ? 1 : 0}&playsinline=1&controls=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
     }
     return;
@@ -741,7 +727,7 @@ function playSlot(slot, autoPlay) {
       events: {
         onReady: (e) => { if (autoPlay) { try { e.target.playVideo(); } catch (_) {} } },
         onStateChange: (e) => {
-          if (e.data === YT.PlayerState.ENDED) shuffleNextNow();
+          if (e.data === YT.PlayerState.ENDED) stepRandom('down');
         }
       }
     });
@@ -757,27 +743,12 @@ function handleMobilePlay(event, slot) {
   playSlot(slot, true);
 }
 
-function shuffleNextNow() {
+function appendCards(songIndices) {
   const container = document.getElementById('reelContainer');
-  const cards = Array.from(container.querySelectorAll('.reel-card'));
-  if (!cards.length || !songPool.length) return;
-  const curCard = cards[currentSlot] || cards[0];
-  const curSongIdx = Number(curCard.dataset.songIndex || -1);
-  const nextSlot = (currentSlot + 1) % cards.length;
-  const nextSongIdx = pickRandomIndex(curSongIdx);
+  const startSlot = container.querySelectorAll('.reel-card').length;
 
-  resetSlotPlayer(nextSlot);
-  setCardSong(nextSlot, nextSongIdx);
-  container.scrollTo({ top: cards[nextSlot].offsetTop, behavior: 'smooth' });
-  setTimeout(() => playSlot(nextSlot, !isMobile), 250);
-}
-
-function buildCards() {
-  const container = document.getElementById('reelContainer');
-  container.innerHTML = '';
-
-  for (let slot = 0; slot < 3; slot++) {
-    const songIdx = pickRandomIndex(-1);
+  songIndices.forEach((songIdx, offset) => {
+    const slot = startSlot + offset;
     const song = songPool[songIdx];
     const card = document.createElement('div');
     card.className = 'reel-card';
@@ -809,7 +780,41 @@ function buildCards() {
       </div>
     `;
     container.appendChild(card);
+  });
+}
+
+function stepRandom(direction) {
+  const container = document.getElementById('reelContainer');
+  const cards = Array.from(container.querySelectorAll('.reel-card'));
+  if (!cards.length || !songPool.length) return;
+
+  let targetSlot = currentSlot + (direction === 'up' ? -1 : 1);
+  if (targetSlot < 0) targetSlot = 0;
+
+  if (targetSlot >= cards.length - 2) {
+    const lastIdx = Number(cards[cards.length - 1].dataset.songIndex || -1);
+    const extra = Array.from({ length: 15 }, () => pickRandomIndex(lastIdx));
+    appendCards(extra);
   }
+
+  const updatedCards = Array.from(container.querySelectorAll('.reel-card'));
+  const dest = updatedCards[Math.min(targetSlot, updatedCards.length - 1)];
+  container.scrollTo({ top: dest.offsetTop, behavior: 'smooth' });
+  setTimeout(() => playSlot(Number(dest.dataset.slot), !isMobile), 250);
+}
+
+function shuffleNextNow() {
+  stepRandom('down');
+}
+
+function buildCards() {
+  const container = document.getElementById('reelContainer');
+  container.innerHTML = '';
+  ytPlayers = {};
+  currentSlot = 0;
+
+  buildPlayQueue(30);
+  appendCards(playQueue);
 
   let scrollTimer = null;
   container.addEventListener('scroll', () => {
@@ -819,13 +824,17 @@ function buildCards() {
       const h = cards[0] ? cards[0].offsetHeight : 0;
       if (!h) return;
       const landed = Math.max(0, Math.min(cards.length - 1, Math.round(container.scrollTop / h)));
+
       if (landed !== currentSlot) {
-        const prevIdx = Number(cards[currentSlot].dataset.songIndex || -1);
-        resetSlotPlayer(landed);
-        setCardSong(landed, pickRandomIndex(prevIdx));
         playSlot(landed, !isMobile);
       }
-    }, 160);
+
+      if (landed >= cards.length - 3) {
+        const lastIdx = Number(cards[cards.length - 1].dataset.songIndex || -1);
+        const extra = Array.from({ length: 15 }, () => pickRandomIndex(lastIdx));
+        appendCards(extra);
+      }
+    }, 150);
   }, { passive: true });
 
   if (!isMobile) {
