@@ -381,8 +381,8 @@ top: 0;
 left: 0;
 width: 100%;
 height: 100%;
-background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.1) 100%),
-url('https://live.staticflickr.com/65535/55549203944_a7a9f89992_z.jpg') center/cover no-repeat;
+background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.1) 100%) center/cover no-repeat;
+background-color: #111111;
 z-index: 5;
 cursor: pointer;
 transition: opacity 0.35s ease;
@@ -761,6 +761,7 @@ function appendCards(songIndices) {
   songIndices.forEach((songIdx, offset) => {
     const slot = startSlot + offset;
     const song = songPool[songIdx];
+    const thumbUrl = song.coverUrl || `https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg`;
     const card = document.createElement('div');
     card.className = 'reel-card';
     card.dataset.slot = String(slot);
@@ -768,7 +769,7 @@ function appendCards(songIndices) {
     card.dataset.videoId = song.videoId;
 
     const coverHtml = isMobile
-      ? `<div class="custom-cover-layer" onclick="handleMobilePlay(event, ${slot})">
+      ? `<div class="custom-cover-layer" onclick="handleMobilePlay(event, ${slot})" style="background-image:linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.1) 100%),url('${thumbUrl.replace(/'/g, "%27")}');">
           <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);" class="cover-play-btn-wrapper">
             <div class="cover-play-btn" title="播放影片"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
           </div>
